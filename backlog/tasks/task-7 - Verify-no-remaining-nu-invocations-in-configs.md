@@ -1,9 +1,10 @@
 ---
 id: TASK-7
 title: Verify no remaining nu invocations in configs
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-07T03:47:00Z'
+updated_date: '2026-12-07T04:00:00Z'
 labels: []
 milestone: m-2
 dependencies: []
@@ -20,3 +21,9 @@ Survey said kitty keybinds and helix yazi keybind already use fish -c. Double-ch
 <!-- AC:BEGIN -->
 - [ ] #1 grep for nu/nushell across configs shows no live invocations
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Converted helix shell to fish (user decision) incl. 3 nu-syntax keybinds (space.N/W, yazi launcher); deleted nu-history tv channel + yazi open_file.nu + commented nu refs in yazi/zk configs. Remaining 'nushell' mentions are historical comments in fish files (accurate documentation of what was replaced) and yazi theme icon name.
+<!-- SECTION:NOTES:END -->
