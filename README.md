@@ -11,7 +11,7 @@ _Happy hacking!_
 
 These instructions are for new macOS machines with Homebrew installed.
 Fish is my primary shell, Helix is my editor, and Nushell remains available as
-a fallback. Legacy Vim/Neovim configurations are retained, not actively maintained.
+a fallback.
 
 1. Clone this repository into the home directory.
     ```shell
@@ -79,7 +79,7 @@ running channel actions or reading private services.
 ## Syncing New Configurations
 
 Add portable files to the existing Stow packages (`config`, `git`, `todo`,
-`nb`, `misc`, or `vim`). Only a new top-level package needs an entry in the
+`nb`, `misc`, or `zsh`). Only a new top-level package needs an entry in the
 `Makefile` `sync` target.
 
 ```shell
@@ -130,9 +130,6 @@ Fish is my primary shell while I get accustomed to it. The
 Helix is the only editor I currently use. Its configuration includes Biome,
 TypeScript, ESLint, HTML, Markdown, Lua, and PHP language-server dependencies,
 installed through Homebrew and npm by `make install`.
-
-The historical Vim/Neovim configurations remain in the repository, but their
-plugin dependencies (including Go-installed `gopls`) are not maintained by this pass.
 
 ## Package Managers
 
@@ -198,13 +195,6 @@ Useful for shell scripts and Television channels, alongside Nushell's structured
 ### [op](https://1password.com/downloads/command-line/)
 
 The 1Password CLI. Great for scripting all kinds of authentication.
-
-### [psysh](https://psysh.org/)
-
-An improved PHP REPL.
-
-Also used with Neovim & [Codi](https://github.com/metakirby5/codi.vim) as an
-interactive scratchpad. A mix between a REPL & editor.
 
 ### [slides](https://github.com/maaslalani/slides)
 

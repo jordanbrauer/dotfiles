@@ -1,3 +1,6 @@
+$env.OPENAI_API_KEY = '***REMOVED***'
+$env.ANTHROPIC_API_KEY = '***REMOVED***'
+$env.LINEAR_API_KEY = '***REMOVED***'
 
 $env.GOPATH = (echo [$env.HOME go] | path join)
 $env.PATH = (

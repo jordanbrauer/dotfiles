@@ -8,7 +8,7 @@ help: ## Show this help message
 	@grep -E '^[-a-zA-Z0-9_\.\/]+:.*?## .*$$' $(firstword $(MAKEFILE_LIST)) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[32m%-15s\033[0m %s\n", $$1, $$2}'
 
 sync: ## Sync all symlinks for the configurations
-	@stow $(STOW_FLAGS) --target="$$HOME" vim config todo git nb misc
+	@stow $(STOW_FLAGS) --target="$$HOME" config todo git nb misc
 	@stow $(STOW_FLAGS) --dir=./config/.config/ --target="$$HOME/Library/Application Support/nushell" nushell
 
 sync-check: ## Preview symlink changes without modifying files
@@ -16,7 +16,6 @@ sync-check: ## Preview symlink changes without modifying files
 
 install: ## Attempt to install dependencies. Typically only used for new computers
 # /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-# mkdir ~/.vim/{plugged,undodir}
 	@brew update
 	@brew install node php go python fnm jq xsv bat fzf bottom glow ripgrep fd stow \
 		code-minimap fish nushell vivid starship hurl vhs gum helix lazygit \

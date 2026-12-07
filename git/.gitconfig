@@ -53,5 +53,7 @@
 
 [diff]
     colorMoved = default
+[coderabbit]
+	machineId = ***REMOVED***
 [beads]
 	role = maintainer
