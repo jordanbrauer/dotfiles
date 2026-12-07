@@ -70,14 +70,9 @@ Channel commands explicitly run under Bash, independently of the interactive
 shell. The mount browser lists already-mounted filesystems; it does not mount
 or unmount drives.
 
-Run the focused regression checks with Python 3.11+ and Bash:
-
-```shell
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
-```
-
-These check channel shell syntax and mocked macOS/Linux mount listings without
-running channel actions or reading private services.
+`make test` covers these channels: it validates every channel command's bash
+syntax and the mounts channel against mocked `df` output, without running
+channel actions or reading private services.
 
 > **Warning**
 > These configurations make use of [Nerd Font](https://www.nerdfonts.com/cheat-sheet)
@@ -120,8 +115,8 @@ skipped unless `--force`). Add new keys to the templates, not to tracked config.
 
 | Target | What it does |
 |---|---|
-| `make lint` | shellcheck (sh/bash), `fish -n`, `zsh -n`, TOML parse, janet parse+compile (no execution) |
-| `make test` | janet regression tests (`bin/test/`) + python channel tests |
+| `make lint` | shellcheck (sh/bash), `fish -n`, `zsh -n`, TOML parse (tomlin), janet parse+compile (no execution) |
+| `make test` | janet regression tests (`bin/test/`): parsing helpers, secret handlers, television channels |
 | `make doctor` | repo consistency: packages vs README, secrets-template parity, stow link integrity, exec bits, janet version. `--formulae` also verifies brew formulae exist (network) |
 | `make check` | `lint` + `test` + `check-secrets` — the pre-push gate |
 

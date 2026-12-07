@@ -46,6 +46,10 @@ if ! janet -e '(import spork)' >/dev/null 2>&1; then
     log "fallback: installing spork explicitly"
     jpm install https://github.com/janet-lang/spork.git
 fi
+if ! janet -e '(import tomlin)' >/dev/null 2>&1; then
+    log "fallback: installing tomlin explicitly"
+    jpm install https://github.com/pyrmont/tomlin.git
+fi
 
 log "bootstrap complete"
 log "next: make install && make sync-check && make sync"

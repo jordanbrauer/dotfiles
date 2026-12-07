@@ -34,7 +34,7 @@ decision per decision-4. Status column reflects state after tasks 9–14.
 | `fish/functions/zk_open.fish` | Calls `y` (above) |
 | `fish/config.fish`, `conf.d/*` | Fish configuration proper, not scripts (decision-4) |
 | `nb/.nbrc` | nb's own bash config format, sourced by nb |
-| `tests/test_television.py` | Test harness (unittest); language-agnostic — tests toml/bash syntax of channels |
+| ~~`tests/test_television.py`~~ | **Ported later** to `bin/test/television.janet` using Tomlin (decision-5); python removed from the test/lint path |
 | `television/cable/*.toml` channel commands | Bash by design (README "Television action safety"); they invoke the ported helper scripts |
 | `bin/bootstrap.sh` | POSIX sh *by design* — it must run before janet exists (task-11) |
 | `zsh/.zprofile`, `.zshrc` | zsh config, bare by design (decision-3) |
@@ -54,3 +54,7 @@ port in task-12 with live-bar verification (battery.janet already done).
 - `os/date` fields are 0-indexed (`:month`, `:month-day`); second arg is a *local-time* flag (omit for UTC)
 - `string/has-prefix?`/`has-suffix?` (not starts/ends-with?); `string/replace` arg order is `(patt subst str)` — mind `->` vs `->>`
 - janet escapes: `\e` for ESC (`\033` is NUL + "33"!); `0` is truthy; `while` condition `def`s aren't visible in the body
+- janet-sh `sh/run`/`$?` DSL: bare symbols are **quoted as literals** — interpolate variables with `,expr` (bit me twice)
+- `[...]` is a tuple, `@[...]` an array — `deep=` between them is always false
+- `os/stat :mode` returns a type keyword (:file/:directory), not permission bits; use `test -x` for exec checks
+- Tomlin decodes TOML keys as **keywords** (`:shell`), unlike python's tomllib (strings)

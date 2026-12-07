@@ -1,9 +1,10 @@
 ---
 id: TASK-20
 title: Decide fate of the python test harness (TOML question)
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-07T18:16:00Z'
+updated_date: '2026-12-07T18:19:00Z'
 labels: []
 milestone: m-3
 dependencies: []
@@ -21,3 +22,9 @@ tests/test_television.py is the only remaining python script (the pi-sessions .p
 - [ ] #1 Decision recorded in backlog decisions
 - [ ] #2 If ported: janet tests cover the same assertions and lint no longer needs python3 for TOML
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Ported with Tomlin (decision-5). tests/test_television.py deleted; bin/test/television.janet covers channel TOML structure, bash -n per command, and the mounts fixture (315 assertions). lint TOML validation now bin/lib/tomlcheck.janet. python3 no longer on the lint/test path.
+<!-- SECTION:NOTES:END -->

@@ -28,9 +28,8 @@ check-secrets: ## Sweep git history for leaked local secrets before pushing
 lint: ## Syntax/lint checks over tracked files (shellcheck, fish -n, zsh -n, toml, janet)
 	@$(CLI) lint
 
-test: ## Run janet + python regression tests
+test: ## Run janet regression tests (bin/test/)
 	@cd bin && jpm test
-	@PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests
 
 doctor: ## Check repo consistency (packages, templates, links, exec bits)
 	@$(CLI) doctor

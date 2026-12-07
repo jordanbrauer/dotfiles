@@ -82,8 +82,7 @@
   (def toml-files (groups :toml))
   (when (pos? (length toml-files))
     (tally (step "toml parse" (length toml-files)
-                 ["python3" "-c"
-                  "import sys,tomllib\nfor f in sys.argv[1:]:\n tomllib.load(open(f,'rb'))"
+                 ["janet" (string repo-root "/bin/lib/tomlcheck.janet")
                   ;toml-files])))
 
   (def py-files (groups :python))
