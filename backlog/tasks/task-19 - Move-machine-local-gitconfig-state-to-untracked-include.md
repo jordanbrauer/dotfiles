@@ -1,9 +1,10 @@
 ---
 id: TASK-19
 title: Move machine-local gitconfig state to untracked include
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-07T03:57:00Z'
+updated_date: '2026-12-07T04:22:00Z'
 labels: []
 milestone: m-4
 dependencies: []
@@ -21,3 +22,9 @@ coderabbit CLI writes machineId into the stowed ~/.gitconfig, causing a perpetua
 - [ ] #1 ~/.gitconfig (stowed) has no machine-local state
 - [ ] #2 git config --get coderabbit.machineId still resolves via include
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+gitconfig.local created (repo-resident, gitignored, stowed); [include] added to tracked gitconfig; coderabbit.machineId resolves via include; tracked gitconfig diff is now clean/committable.
+<!-- SECTION:NOTES:END -->
