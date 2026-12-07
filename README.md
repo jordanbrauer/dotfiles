@@ -14,15 +14,24 @@ Fish is my primary shell and Helix is my editor.
 
 1. Clone this repository into the home directory.
     ```shell
-    git clone git@github.com:jordanbrauer/dotfiles.git ~/.dotfiles
+    git clone git@github.com:jordanbrauer/dotfiles.git ~/.dotfiles && cd ~/.dotfiles
     ```
-2. Install all necessary dependencies.
+2. Bootstrap the tooling: installs Homebrew (if missing), Janet, and the
+    Janet dependencies. POSIX sh, safe to re-run.
+    ```shell
+    make bootstrap
+    ```
+3. Install all necessary dependencies (curated brew formulae/casks and npm
+    language servers; orchestrated by `bin/dotfiles.janet`).
     ```shell
     make install
     ```
-    This installs the curated formulae, casks, and npm language servers in the
-    `Makefile`; it does not reproduce every application on my machine.
-3. Review the proposed symlinks before applying them.
+4. Materialize secrets: prompts for the keys declared in `secrets/` and
+    writes them to untracked, gitignored files (see *Secrets & overlays*).
+    ```shell
+    make secrets
+    ```
+5. Review the proposed symlinks before applying them.
     ```shell
     make sync-check
     # Only after resolving conflicts and reviewing the preview:
