@@ -1,6 +1,6 @@
 ---
 title: {{ title }}
-link: ""
+link: https://linear.app/acme/project/fubar
 teams: []
 lead: null
 members: []
