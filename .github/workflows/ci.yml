@@ -19,7 +19,7 @@ jobs:
           fetch-depth: 0 # full history for the secret scan
 
       - name: Install tooling
-        run: brew install shellcheck stow gitleaks
+        run: brew install shellcheck stow gitleaks fish
 
       - name: Install janet + dependencies
         run: sh bin/bootstrap.sh
@@ -34,7 +34,7 @@ jobs:
         run: HOME="$RUNNER_TEMP" make sync-check
 
       - name: Secret scan (full history)
-        run: gitleaks detect --source . --redact --verbose --exit-code 1
+        run: gitleaks detect --source . --redact --verbose
 
   drift:
     name: weekly drift (formulae still exist)
@@ -43,8 +43,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install janet
-        run: brew install janet
+      - name: Install tooling
+        run: brew install janet stow
+
+      - name: Install janet dependencies
+        run: sh bin/bootstrap.sh
+
+      - name: Stow into a scratch HOME (doctor needs links present)
+        run: HOME="$RUNNER_TEMP" make sync
 
       - name: Check brew formulae/casks in bin/lib/install.janet
-        run: janet bin/dotfiles.janet doctor --formulae
+        run: HOME="$RUNNER_TEMP" janet bin/dotfiles.janet doctor --formulae
