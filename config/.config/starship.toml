@@ -6,7 +6,6 @@ format = """
 $directory\
 $git_branch\
 $git_status\
-\
 $cmd_duration\
 $status\
 $line_break\
@@ -58,6 +57,8 @@ diverged = "↑${ahead_count}↓${behind_count}"
 # style = "#787876"
 # detect_folders = [".git"]
 
+# ── Duration ────────────────────────────────────────────────
+# Only appears for commands taking ≥2s
 [cmd_duration]
 format = " [·](fg:#787876) [$duration]($style)"
 style = "#787876"

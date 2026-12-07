@@ -7,8 +7,6 @@ packer_compiled.lua
 # These rules do not protect already tracked files or control Stow.
 config/.config/fish/secrets.fish
 config/.config/fish/fish_variables
-config/.config/fish/completions/finch.fish
-config/.config/television/cable/finch-*.toml
 
 config/.config/nushell/history.txt
 config/.config/configstore/
