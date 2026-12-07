@@ -117,7 +117,9 @@ each value and writes the real files with `chmod 600` (existing files are
 skipped unless `--force`). Add new keys to the templates, not to tracked config.
 
 Never stage these files. Do not `git add -A`: review and stage explicit files
-or hunks, then inspect `git diff --cached` before publishing.
+or hunks, then inspect `git diff --cached` before publishing. Before any push,
+run `make check-secrets` — it sweeps every commit for the current secret values
+(names only, never values) and refuses to pass if anything leaked.
 
 ## Terminal ([kitty](https://sw.kovidgoyal.net/kitty/))
 

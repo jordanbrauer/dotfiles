@@ -6,6 +6,7 @@
 (import ./lib/sync)
 (import ./lib/install)
 (import ./lib/secrets)
+(import ./lib/checksecrets)
 
 (def usage
   ``
@@ -15,7 +16,8 @@
     install      Install dependencies (brew formulae/casks, npm globals)
     sync         Symlink all config packages into $HOME via stow
     sync-check   Preview symlink changes without modifying files
-    secrets      Prompt for and write untracked secret files (task-16)
+    secrets      Prompt for and write untracked secret files
+    check-secrets  Sweep git history for leaked local secrets (pre-push gate)
     help         Show this message
 
   Run via make targets (make install/sync/sync-check) or directly.
@@ -29,6 +31,7 @@
     (= cmd "sync") (sync/run [])
     (= cmd "sync-check") (sync/run ["--simulate" "--verbose"])
     (= cmd "secrets") (secrets/run ;(drop 2 args))
+    (= cmd "check-secrets") (checksecrets/run ;(drop 2 args))
     (has-value? ["help" "--help" "-h"] cmd) (print usage)
     (do
       (eprintf "dotfiles: unknown command: %s\n" cmd)
