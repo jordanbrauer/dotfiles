@@ -37,4 +37,4 @@
   (step "npm" "install" "-g" ;npm-globals)
   (step "bat" "cache" "--build")
   (print "install: ok")
-  (print "next: run 'make sync-check', review, then 'make sync'"))
+  (print "next: make secrets && make sync-check && make sync"))

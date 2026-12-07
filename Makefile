@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help bootstrap install sync sync-check
+.PHONY: help bootstrap install sync sync-check secrets
 
 CLI := janet bin/dotfiles.janet
 
@@ -18,3 +18,6 @@ sync: ## Sync all symlinks for the configurations
 
 sync-check: ## Preview symlink changes without modifying files
 	@$(CLI) sync-check
+
+secrets: ## Prompt for and write untracked secret files (idempotent; SECRETS_FLAGS=--force to overwrite)
+	@$(CLI) secrets $(SECRETS_FLAGS)

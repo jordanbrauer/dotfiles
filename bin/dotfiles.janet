@@ -5,6 +5,7 @@
 
 (import ./lib/sync)
 (import ./lib/install)
+(import ./lib/secrets)
 
 (def usage
   ``
@@ -27,9 +28,7 @@
     (= cmd "install") (install/run)
     (= cmd "sync") (sync/run [])
     (= cmd "sync-check") (sync/run ["--simulate" "--verbose"])
-    (= cmd "secrets") (do
-                         (print "secrets: not yet implemented — see backlog task-16")
-                         (os/exit 1))
+    (= cmd "secrets") (secrets/run ;(drop 2 args))
     (has-value? ["help" "--help" "-h"] cmd) (print usage)
     (do
       (eprintf "dotfiles: unknown command: %s\n" cmd)
