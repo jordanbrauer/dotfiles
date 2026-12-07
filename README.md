@@ -92,14 +92,23 @@ This does not automatically resolve existing file conflicts. Back up and compare
 local files before replacing any with links; do not copy whole configuration trees.
 Fish and Television imports deliberately omit private files and work-only channels.
 
-### Keeping private changes local
+### Secrets & overlays
 
-Secrets and work-specific edits may remain in the working tree. Do not stage the
-whole checkout: review and stage explicit files or hunks, then inspect
-`git diff --cached` and scan that exact snapshot before publishing. Ignore rules
-neither protect tracked files nor prevent Stow from linking an ignored file.
-Keep authentication state, shell secrets, histories, and logs out of new imports.
-Moving private configuration into external overlays is a separate future cleanup.
+Secrets live in untracked, repo-resident files that Stow links into place like
+everything else (ignore rules keep them out of git; Stow links them regardless):
+
+| File | Lands at | Purpose |
+|---|---|---|
+| `config/.config/fish/secrets.fish` | `~/.config/fish/secrets.fish` | `set -gx` secrets, sourced by fish |
+| `config/.config/secrets.env` | `~/.config/secrets.env` | `KEY=value` secrets for non-fish contexts (zsh sources it) |
+| `git/.gitconfig.local` | `~/.gitconfig.local` | machine-local git state, `[include]`d by the tracked gitconfig |
+
+Templates in `secrets/` declare the required keys. `make secrets` prompts for
+each value and writes the real files with `chmod 600` (existing files are
+skipped unless `--force`). Add new keys to the templates, not to tracked config.
+
+Never stage these files. Do not `git add -A`: review and stage explicit files
+or hunks, then inspect `git diff --cached` before publishing.
 
 ## Terminal ([kitty](https://sw.kovidgoyal.net/kitty/))
 

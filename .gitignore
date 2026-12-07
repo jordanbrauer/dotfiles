@@ -6,7 +6,11 @@ packer_compiled.lua
 # Private files and mutable state: never import these during consolidation.
 # These rules do not protect already tracked files or control Stow.
 config/.config/fish/secrets.fish
+config/.config/secrets.env
 config/.config/fish/fish_variables
+
+# Machine-local git state (coderabbit machineId etc.) — see task-19
+git/.gitconfig.local
 
 config/.config/nushell/history.txt
 config/.config/configstore/

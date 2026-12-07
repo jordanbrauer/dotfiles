@@ -12,3 +12,10 @@ if [ -d "$HOME/.juliaup/bin" ]; then
     PATH="$HOME/.juliaup/bin:$PATH"
     export PATH
 fi
+
+# Secrets for non-fish contexts (untracked KEY=value file; see secrets/)
+if [ -f "$HOME/.config/secrets.env" ]; then
+    set -a
+    . "$HOME/.config/secrets.env"
+    set +a
+fi

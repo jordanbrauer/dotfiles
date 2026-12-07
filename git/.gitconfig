@@ -53,7 +53,10 @@
 
 [diff]
     colorMoved = default
-[coderabbit]
-	machineId = ***REMOVED***
 [beads]
 	role = maintainer
+
+# Machine-local state (coderabbit machineId, etc.) lives in an untracked
+# sibling file so this tracked config stays clean. See backlog task-19.
+[include]
+    path = ~/.gitconfig.local
