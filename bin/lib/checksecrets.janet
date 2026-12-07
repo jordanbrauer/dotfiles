@@ -8,9 +8,9 @@
 # NB: one `git grep` process per secret, no chunking/tempfile machinery.
 
 (import sh)
-(import ./sync :prefix "sync/")
+(import ./config :prefix "cfg/")
 
-(def repo-root sync/repo-root)
+(def repo-root cfg/repo-root)
 (def min-length 12) # ignore short/empty values (config noise)
 
 (defn- lines
@@ -74,11 +74,17 @@
 (defn- all-secrets
   []
   (def out @[])
-  (each src [(fish-secrets (string repo-root "/config/.config/fish/secrets.fish"))
-             (env-secrets (string repo-root "/config/.config/secrets.env"))
-             (gitconfig-secrets (string repo-root "/git/.gitconfig.local"))]
-    (each s src
-      (when (and s (>= (length (s :value)) min-length))
+  (def parsers {:fish fish-secrets :env env-secrets})
+  (each f (cfg/secret-files)
+    (def path (string repo-root "/" (get f :target)))
+    (def parser (get parsers (keyword (get f :format))))
+    (when parser
+      (each s (parser path)
+        (when (>= (length (s :value)) min-length)
+          (array/push out s)))))
+  (when-let [gc (get-in cfg/config [:secrets :gitconfig_local])]
+    (each s (gitconfig-secrets (string repo-root "/" gc))
+      (when (>= (length (s :value)) min-length)
         (array/push out s))))
   out)
 

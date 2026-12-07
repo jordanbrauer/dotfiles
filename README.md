@@ -78,11 +78,31 @@ channel actions or reading private services.
 > These configurations make use of [Nerd Font](https://www.nerdfonts.com/cheat-sheet)
 > gylphs. Make sure to use a font that supports dev icons.
 
+## Configuration
+
+[`dotfiles.toml`](dotfiles.toml) is the single source of truth for the tooling.
+Nothing here lives in code:
+
+| Key | Used by |
+|---|---|
+| `packages` | `make sync` / `sync-check` (stow packages at the repo root) |
+| `[stow] target`, `flags` | stow invocation (`--no-folding` keeps mixed dirs real) |
+| `[brew] formulae`, `casks` | `make install` |
+| `[npm] globals` | `make install` |
+| `post_install` | argv arrays run at the end of `make install` |
+| `[[secrets.files]]` | `make secrets` prompts + `make check-secrets` scan |
+| `[secrets] gitconfig_local` | untracked machine-local git config |
+
+Edit the TOML, not the janet code. `make doctor` validates the schema and
+cross-checks it against the repo (package dirs exist, templates exist, secret
+paths are gitignored); `make lint` parses it. `make install-check` prints what
+`make install` would run without executing anything.
+
 ## Syncing New Configurations
 
 Add portable files to the existing Stow packages (`config`, `git`, `todo`,
-`nb`, `misc`, `zsh`, or `local`). Only a new top-level package needs an entry
-in the package list in `bin/lib/sync.janet`.
+`nb`, `misc`, `zsh`, or `local`). A new top-level package needs an entry in
+the `packages` list in [`dotfiles.toml`](dotfiles.toml).
 
 ```shell
 make sync-check
@@ -118,6 +138,7 @@ skipped unless `--force`). Add new keys to the templates, not to tracked config.
 | `make lint` | shellcheck (sh/bash), `fish -n`, `zsh -n`, TOML parse (tomlin), janet parse+compile (no execution) |
 | `make test` | janet regression tests (`bin/test/`): parsing helpers, secret handlers, television channels |
 | `make doctor` | repo consistency: packages vs README, secrets-template parity, stow link integrity, exec bits, janet version. `--formulae` also verifies brew formulae exist (network) |
+| `make install-check` | prints the brew/npm commands from `dotfiles.toml` without running them |
 | `make check` | `lint` + `test` + `check-secrets` — the pre-push gate |
 
 CI (`.github/workflows/ci.yml`, `macos-latest`) runs lint, tests, a stow

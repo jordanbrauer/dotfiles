@@ -1,0 +1,63 @@
+# Declarative configuration for the dotfiles tooling.
+#
+# Read by bin/dotfiles.janet (via bin/lib/config.janet) — edit this file
+# rather than the janet code to add packages or dependencies. Validated
+# by `make doctor` and `make lint` (TOML parse).
+
+# --- Stow packages -------------------------------------------------------
+# Directories at the repo root that mirror $HOME. Each becomes a stow
+# package; add a new top-level directory to this list to stow it.
+packages = ["config", "todo", "git", "nb", "misc", "zsh", "local"]
+
+# Commands run at the end of `dotfiles install`, as argv arrays.
+# (Top-level keys must appear before any [table] header in TOML.)
+post_install = [["bat", "cache", "--build"]]
+
+[stow]
+# Stow target root. "~" expands to $HOME.
+target = "~"
+# Extra stow flags. --no-folding keeps mixed directories real so
+# state/private files never land in the repo.
+flags = ["--no-folding"]
+
+# --- Dependencies installed by `make install` ---------------------------
+[brew]
+formulae = [
+  "node", "php", "go", "python", "fnm", "jq", "xsv", "bat", "fzf",
+  "bottom", "glow", "ripgrep", "fd", "stow", "code-minimap", "fish",
+  "vivid", "starship", "hurl", "vhs", "gum", "helix", "lazygit",
+  "lazydocker", "zk", "jrnl", "todo-txt", "yazi", "gh", "biome", "lua",
+  "luarocks", "lua-language-server", "zoxide", "tree", "hledger",
+  "git-delta", "television", "direnv", "marksman", "nb", "slides",
+  "pgcli", "yq", "just", "beads", "janet",
+  "felixkratz/formulae/sketchybar", "felixkratz/formulae/borders",
+  "webstonehq/tap/tuxedo",
+]
+
+casks = ["nikitabobko/tap/aerospace", "kitty", "1password-cli", "font-sf-pro"]
+
+[npm]
+globals = [
+  "intelephense", "typescript", "typescript-language-server", "ts-node",
+  "vscode-langservers-extracted",
+]
+
+# --- Untracked secret / overlay files -----------------------------------
+# Machine-local git state, created empty (no prompts), [include]d by the
+# tracked gitconfig.
+[secrets]
+gitconfig_local = "git/.gitconfig.local"
+
+# Templates live in the (non-stowed) secrets/ directory; targets are
+# repo-relative paths that stow links into place. Formats drive both the
+# prompt parsing and the scan in `make check-secrets`.
+# (Needs its own table header before the array-of-tables entries below.)
+[[secrets.files]]
+template = "secrets.fish.template"
+target = "config/.config/fish/secrets.fish"
+format = "fish"
+
+[[secrets.files]]
+template = "secrets.env.template"
+target = "config/.config/secrets.env"
+format = "env"

@@ -5,19 +5,21 @@
 # files (stowed into place by `make sync`). Existing files are skipped
 # unless --force is given.
 
-(import ./sync :prefix "sync/")
+(import ./config :prefix "cfg/")
 
-(def templates-dir (string sync/repo-root "/secrets"))
+(def templates-dir (string cfg/repo-root "/secrets"))
 
-(def targets
-  [{:template "secrets.fish.template"
-    :target (string sync/repo-root "/config/.config/fish/secrets.fish")
-    :format :fish}
-   {:template "secrets.env.template"
-    :target (string sync/repo-root "/config/.config/secrets.env")
-    :format :env}])
+(defn targets
+  "Secret targets from dotfiles.toml, with absolute paths and keyword formats."
+  []
+  (seq [f :in (cfg/secret-files)]
+    {:template (get f :template)
+     :target (string cfg/repo-root "/" (get f :target))
+     :format (keyword (get f :format))}))
 
-(def gitconfig-local (string sync/repo-root "/git/.gitconfig.local"))
+(defn- gitconfig-local
+  []
+  (string cfg/repo-root "/" (get-in cfg/config [:secrets :gitconfig_local])))
 
 (defn keys-from-template
   "Extract KEY names from a template's `set -gx KEY \"\"` or `KEY=` lines.
@@ -71,19 +73,20 @@
 
 (defn- ensure-gitconfig-local
   [force]
-  (if (and (not force) (os/stat gitconfig-local))
-    (printf "  exists, skipping: %s" gitconfig-local)
+  (def gc-local (gitconfig-local))
+  (if (and (not force) (os/stat gc-local))
+    (printf "  exists, skipping: %s" gc-local)
     (do
-      (with [f (file/open gitconfig-local :w)]
+      (with [f (file/open gc-local :w)]
         (file/write f "# Machine-local git state — untracked, included by ~/.gitconfig.\n"))
-      (os/chmod gitconfig-local 384) # 0600
-      (printf "  wrote %s (mode 600)" gitconfig-local))))
+      (os/chmod gc-local 384) # 0600
+      (printf "  wrote %s (mode 600)" gc-local))))
 
 (defn run
   [& flags]
   (def force (has-value? flags "--force"))
   (when force (print "  --force given: existing files will be overwritten"))
   (print "secrets: materializing untracked files")
-  (each t targets (write-target t force))
+  (each t (targets) (write-target t force))
   (ensure-gitconfig-local force)
   (print "secrets: done — run 'make sync' to (re)link, then restart your shell"))

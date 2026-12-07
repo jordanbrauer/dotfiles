@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help bootstrap install sync sync-check secrets check-secrets lint test doctor check
+.PHONY: help bootstrap install install-check sync sync-check secrets check-secrets lint test doctor check
 
 CLI := janet bin/dotfiles.janet
 
@@ -12,6 +12,9 @@ bootstrap: ## Fresh machine: install Homebrew + Janet, then janet deps (POSIX sh
 
 install: ## Attempt to install dependencies. Typically only used for new computers
 	@$(CLI) install
+
+install-check: ## Print the commands `make install` would run (no changes)
+	@$(CLI) install --dry-run
 
 sync: ## Sync all symlinks for the configurations
 	@$(CLI) sync

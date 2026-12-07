@@ -31,7 +31,7 @@
   [& args]
   (def cmd (get args 1 "help"))
   (cond
-    (= cmd "install") (install/run)
+    (= cmd "install") (install/run ;(drop 2 args))
     (= cmd "sync") (sync/run [])
     (= cmd "sync-check") (sync/run ["--simulate" "--verbose"])
     (= cmd "secrets") (secrets/run ;(drop 2 args))

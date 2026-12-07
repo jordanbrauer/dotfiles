@@ -2,11 +2,10 @@
 # (backlog: CI/CD discussion). Read-only; exits 1 on any problem.
 
 (import sh)
-(import ./sync :prefix "sync/")
+(import ./config :prefix "cfg/")
 (import ./secrets :prefix "secrets/")
-(import ./install :prefix "install/")
 
-(def repo-root sync/repo-root)
+(def repo-root cfg/repo-root)
 (def home (os/getenv "HOME"))
 (def problems @[])
 
@@ -35,7 +34,7 @@
 (defn check-packages
   []
   (def readme (slurp (string repo-root "/README.md")))
-  (each pkg sync/packages
+  (each pkg (get cfg/config :packages)
     (if (os/stat (string repo-root "/" pkg) :mode)
       (ok "package %s exists" pkg)
       (problem "package %s missing at repo root" pkg))
@@ -46,27 +45,36 @@
 # --- 2. secrets templates declare matching keys --------------------------
 (defn check-templates
   []
-  (def fish (secrets/keys-from-template
-              (slurp (string repo-root "/secrets/secrets.fish.template")) :fish))
-  (def env (secrets/keys-from-template
-             (slurp (string repo-root "/secrets/secrets.env.template")) :env))
-  (each k fish
-    (if (has-value? env k)
-      (ok "template key %s in both templates" k)
-      (problem "key %s is in secrets.fish.template but not secrets.env.template" k)))
-  (each k env
-    (unless (has-value? fish k)
-      (problem "key %s is in secrets.env.template but not secrets.fish.template" k))))
+  # Every secrets template must declare the same key set — a key missing
+  # from one format means that runtime context won't see it.
+  (def parsed
+    (seq [f :in (cfg/secret-files)]
+      {:format (get f :format)
+       :keys (secrets/keys-from-template
+               (slurp (string repo-root "/secrets/" (get f :template)))
+               (keyword (get f :format)))}))
+  (when (pos? (length parsed))
+    (def reference (get (first parsed) :keys))
+    (def ref-name (get (first parsed) :format))
+    (each t parsed
+      (each k reference
+        (if (has-value? (get t :keys) k)
+          (ok "template key %s present in %s" k (get t :format))
+          (problem "key %s missing from %s template (present in %s)"
+                   k (get t :format) ref-name)))
+      (each k (get t :keys)
+        (unless (has-value? reference k)
+          (problem "key %s in %s template missing from %s template"
+                   k (get t :format) ref-name))))))
 
-# --- 3. .gitignore covers every secret path -----------------------------
 (defn check-gitignore
   []
   (def ignores (slurp (string repo-root "/.gitignore")))
   (def secret-paths
     (filter |(os/stat (string repo-root "/" $))
-            ["config/.config/fish/secrets.fish"
-             "config/.config/secrets.env"
-             "git/.gitconfig.local"]))
+            (array/concat
+              (seq [f :in (cfg/secret-files)] (get f :target))
+              (if-let [gc (get-in cfg/config [:secrets :gitconfig_local])] [gc] []))))
   (each path secret-paths
     (if (string/find path ignores)
       (ok "gitignore covers %s" path)
@@ -79,7 +87,7 @@
 # --- 4. stow links are present and point at the repo --------------------
 (defn check-links
   []
-  (each pkg sync/packages
+  (each pkg (get cfg/config :packages)
     (def pkg-dir (string repo-root "/" pkg))
     (when (os/stat pkg-dir :mode)
       (each path (walk-files pkg-dir)
@@ -128,7 +136,9 @@
 
 (defn check-formulae
   []
-  (def names (array/concat @[] install/formulae install/casks))
+  (def names (array/concat @[]
+                           (get-in cfg/config [:brew :formulae])
+                           (get-in cfg/config [:brew :casks])))
   # Fresh machines/CI runners need explicit taps; brew info won't auto-tap.
   (def taps (distinct (filter identity (map tap-of names))))
   (each tap taps
@@ -147,6 +157,8 @@
   [& flags]
   (def want-formulae (has-value? flags "--formulae"))
   (print "doctor: checking dotfiles consistency")
+  (each p (cfg/validate cfg/config)
+    (problem "dotfiles.toml: %s" p))
   (check-packages)
   (check-templates)
   (check-gitignore)

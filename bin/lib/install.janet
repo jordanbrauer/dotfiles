@@ -2,39 +2,33 @@
 # Ported from the old Makefile `install` target.
 
 (import sh)
+(import ./config :prefix "cfg/")
 
-(def formulae
-  ["node" "php" "go" "python" "fnm" "jq" "xsv" "bat" "fzf" "bottom"
-   "glow" "ripgrep" "fd" "stow" "code-minimap" "fish" "vivid" "starship"
-   "hurl" "vhs" "gum" "helix" "lazygit" "lazydocker" "zk" "jrnl"
-   "todo-txt" "yazi" "gh" "biome" "lua" "luarocks" "lua-language-server"
-   "zoxide" "tree" "hledger" "git-delta" "television" "direnv" "marksman"
-   "nb" "slides" "pgcli" "yq" "just" "beads" "janet"
-   "felixkratz/formulae/sketchybar" "felixkratz/formulae/borders"
-   "webstonehq/tap/tuxedo"])
-
-(def casks
-  ["nikitabobko/tap/aerospace" "kitty" "1password-cli" "font-sf-pro"])
-
-(def npm-globals
-  ["intelephense" "typescript" "typescript-language-server" "ts-node"
-   "vscode-langservers-extracted"])
+(def formulae (get-in cfg/config [:brew :formulae]))
+(def casks (get-in cfg/config [:brew :casks]))
+(def npm-globals (get-in cfg/config [:npm :globals]))
+(def post-install (get cfg/config :post_install []))
 
 (defn- step
-  "Run a command, aborting the install on failure."
-  [& args]
+  "Run a command, aborting the install on failure. Prints only with
+  --dry-run when dry? is truthy."
+  [dry? & args]
   (printf "==> %s" (string/join args " "))
-  (def [code] (sh/run ;args))
-  (unless (zero? code)
-    (eprintf "install: step failed with code %d: %s" code (first args))
-    (os/exit code)))
+  (unless dry?
+    (def [code] (sh/run ;args))
+    (unless (zero? code)
+      (eprintf "install: step failed with code %d: %s" code (first args))
+      (os/exit code))))
 
 (defn run
-  []
-  (step "brew" "update")
-  (step "brew" "install" ;formulae)
-  (step "brew" "install" "--cask" ;casks)
-  (step "npm" "install" "-g" ;npm-globals)
-  (step "bat" "cache" "--build")
+  [& flags]
+  (def dry? (has-value? flags "--dry-run"))
+  (when dry? (print "install: dry run — commands are printed, not executed"))
+  (step dry? "brew" "update")
+  (step dry? "brew" "install" ;formulae)
+  (step dry? "brew" "install" "--cask" ;casks)
+  (step dry? "npm" "install" "-g" ;npm-globals)
+  (each cmd post-install
+    (step dry? ;cmd))
   (print "install: ok")
   (print "next: make secrets && make sync-check && make sync"))
