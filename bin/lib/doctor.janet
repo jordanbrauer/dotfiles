@@ -133,7 +133,11 @@
   (def taps (distinct (filter identity (map tap-of names))))
   (each tap taps
     (printf "  tapping %s" tap)
-    (sh/$? "brew" "tap" ,tap > ,@""))
+    (flush)
+    (sh/$? "brew" "tap" ,tap > ,@"")
+    # Homebrew >= 7 refuses to load formulae/casks from untrusted taps;
+    # `brew trust` may not exist on older versions, so ignore failure.
+    (sh/$? "brew" "trust" "--tap" ,tap > ,@""))
   (each formula names
     (if (sh/$? "brew" "info" "--json=v2" "-q" ,formula > ,@"")
       (ok "formula %s" formula)
