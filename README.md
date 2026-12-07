@@ -10,8 +10,7 @@ _Happy hacking!_
 ## Setting Up
 
 These instructions are for new macOS machines with Homebrew installed.
-Fish is my primary shell, Helix is my editor, and Nushell remains available as
-a fallback.
+Fish is my primary shell and Helix is my editor.
 
 1. Clone this repository into the home directory.
     ```shell
@@ -29,8 +28,7 @@ a fallback.
     # Only after resolving conflicts and reviewing the preview:
     make sync
     ```
-    On macOS, create `~/Library/Application Support/nushell` first if it does
-    not exist. Never use `stow --adopt` to resolve conflicts automatically.
+    Never use `stow --adopt` to resolve conflicts automatically.
 
 ### Additional prerequisites
 
@@ -122,8 +120,8 @@ Properly configure colours for `ls` output in a consistent manner.
 
 ## Shell ([Fish](https://fishshell.com/))
 
-Fish is my primary shell while I get accustomed to it. The
-[Nushell](https://www.nushell.sh/) configuration is retained as a fallback.
+Fish is my primary shell. A bare-minimum zsh fallback exists for programs
+that cannot use fish.
 
 ## Editor ([Helix](https://helix-editor.com/))
 
@@ -190,7 +188,7 @@ huge time saver.
 
 A command-line JSON parser, among other things.
 
-Useful for shell scripts and Television channels, alongside Nushell's structured data tools.
+Useful for shell scripts and Television channels.
 
 ### [op](https://1password.com/downloads/command-line/)
 
@@ -223,4 +221,4 @@ A scriptable, terminal-based typing test.
 
 ### [xsv](https://github.com/BurntSushi/xsv)
 
-`jq` but for CSVs. Pretty great, but Nushell kind of replaces the need for it.
+`jq` but for CSVs.

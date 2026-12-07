@@ -9,7 +9,7 @@ mouse              = false
 true-color         = true
 color-modes        = true
 file-picker.hidden = false
-shell              = ["nu", "--stdin", "-c"]
+shell              = ["fish", "-c"]
 
 end-of-line-diagnostics        = "hint"
 inline-diagnostics.cursor-line = "error"
@@ -37,8 +37,8 @@ skip-levels = 1
 esc     = ["collapse_selection", "keep_primary_selection"]
 ret     = ["goto_word"]
 space.n = [":sh echo %{buffer_name} | pbcopy"]
-space.N = [":sh [(pwd) %{buffer_name}] | path join | pbcopy"]
-space.W = [":sh [(pwd) (echo %{buffer_name} | path parse | get parent)] | path join | pbcopy"]
+space.N = [":sh echo (pwd)/%{buffer_name} | pbcopy"]
+space.W = [":sh path dirname (pwd)/%{buffer_name} | pbcopy"]
 space.o = [":sh gh browse %{buffer_name}"]
 space.O = [":sh gh browse %{buffer_name}:%{selection_line_start}-%{selection_line_end}"]
 space.B = [":sh git blame -L %{selection_line_start},%{selection_line_end} %{buffer_name}"]
@@ -46,7 +46,7 @@ space.B = [":sh git blame -L %{selection_line_start},%{selection_line_end} %{buf
 space.e = ["file_explorer_in_current_buffer_directory"]
 space.E = [
     ":write-all",
-    ":noop %sh{kitty @ launch --type=overlay --cwd=$(dirname $(pwd)/%{buffer_name}) /opt/homebrew/bin/fish -c 'yazi .'}",
+    ":noop %sh{kitty @ launch --type=overlay --cwd=(path dirname (pwd)/%{buffer_name}) fish -c 'yazi .'}",
     ":redraw", 
     ":reload-all"
 ]

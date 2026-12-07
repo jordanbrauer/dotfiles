@@ -167,7 +167,6 @@ multiword-tags = false
 
 # EXTERNAL TOOLS
 [tool]
-# shell="/opt/homebrew/bin/nu"
 
 # Default editor used to open notes. When not set, the EDITOR or VISUAL
 # environment variables are used.

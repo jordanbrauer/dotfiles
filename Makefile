@@ -9,7 +9,6 @@ help: ## Show this help message
 
 sync: ## Sync all symlinks for the configurations
 	@stow $(STOW_FLAGS) --target="$$HOME" config todo git nb misc zsh
-	@stow $(STOW_FLAGS) --dir=./config/.config/ --target="$$HOME/Library/Application Support/nushell" nushell
 
 sync-check: ## Preview symlink changes without modifying files
 	@$(MAKE) --no-print-directory sync STOW_FLAGS="--no-folding --simulate --verbose"
@@ -18,7 +17,7 @@ install: ## Attempt to install dependencies. Typically only used for new compute
 # /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 	@brew update
 	@brew install node php go python fnm jq xsv bat fzf bottom glow ripgrep fd stow \
-		code-minimap fish nushell vivid starship hurl vhs gum helix lazygit \
+		code-minimap fish vivid starship hurl vhs gum helix lazygit \
 		lazydocker zk jrnl todo-txt yazi gh biome lua luarocks lua-language-server \
 		zoxide tree hledger git-delta television direnv marksman nb slides \
 		pgcli yq just beads felixkratz/formulae/sketchybar \
