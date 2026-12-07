@@ -4,6 +4,7 @@
 (use spork/test)
 
 (import ../lib/config :prefix "cfg/")
+(import sh)
 
 (start-suite "config")
 
@@ -41,8 +42,14 @@
           (string "secret format supported: " (get f :format)))
   (assert (os/stat (string cfg/repo-root "/secrets/" (get f :template)))
           (string "template exists: " (get f :template)))
-  (assert (os/stat (string cfg/repo-root "/" (get f :target)) :mode)
-          (string "secret target exists in repo (materialized or tracked): " (get f :target))))
+  # The target is an untracked, materialized file: absent in a fresh clone
+  # (CI), so assert structure instead of existence — it must live inside a
+  # declared stow package and be gitignored.
+  (def target (get f :target))
+  (assert (has-value? packages (first (string/split "/" target)))
+          (string "secret target lives in a stow package: " target))
+  (assert (sh/$? "git" "-C" ,cfg/repo-root "check-ignore" "-q" ,target)
+          (string "secret target is gitignored: " target)))
 
 # --- validation rejects bad configs ------------------------------------
 (defn- problems-of [overrides]
