@@ -1,10 +1,10 @@
 ---
 id: TASK-5
 title: Audit and delete unused configs (vim/neovim/bash and abandoned tools)
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-07T03:47:00Z'
-updated_date: '2026-12-07T03:55:00Z'
+updated_date: '2026-12-07T03:59:00Z'
 labels: []
 milestone: m-1
 dependencies: []
@@ -23,3 +23,9 @@ Delete vim/ package (.vimrc), nvim config, and the CONFIRMED-abandoned tools: ps
 - [ ] #2 Each remaining config dir is confirmed in-use
 - [ ] #3 Makefile install list and README pruned to match
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Deleted vim/, nvim, psysh, gitui configs (commit bc93851) + Makefile/README/.gitignore pruning. Removed 4 dangling symlinks from $HOME. nap/code/bottom/jrnl retained (in use).
+<!-- SECTION:NOTES:END -->

@@ -1,9 +1,10 @@
 ---
 id: TASK-3
 title: Remove Finch-specifics from tracked files
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-07T03:46:00Z'
+updated_date: '2026-12-07T03:56:00Z'
 labels: []
 milestone: m-0
 dependencies: []
@@ -20,3 +21,9 @@ sketchybar/plugins/k8s.sh (finch-eks ARN trimming), zk/templates/{meeting,interv
 <!-- AC:BEGIN -->
 - [ ] #1 grep -ri finch over tracked files returns nothing
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Removed via commit 59c4dd6 + discarded finch hunks in 6 files. git grep -ri finch over tracked files: clean. backlog/ docs mention finch only as historical record of the removal work.
+<!-- SECTION:NOTES:END -->
