@@ -118,9 +118,23 @@
     (problem "janet version %s is older than 1.30" v)))
 
 # --- 7. brew formulae still exist (--formulae, slow: hits the network) ---
+(defn- tap-of
+  "Tap prefix of a fully-qualified formula name, e.g.
+  felixkratz/formulae/sketchybar -> felixkratz/formulae."
+  [name]
+  (def parts (string/split "/" name))
+  (if (>= (length parts) 3)
+    (string/join (slice parts 0 (dec (length parts))) "/")))
+
 (defn check-formulae
   []
-  (each formula (array/concat @[] install/formulae install/casks)
+  (def names (array/concat @[] install/formulae install/casks))
+  # Fresh machines/CI runners need explicit taps; brew info won't auto-tap.
+  (def taps (distinct (filter identity (map tap-of names))))
+  (each tap taps
+    (printf "  tapping %s" tap)
+    (sh/$? "brew" "tap" ,tap > ,@""))
+  (each formula names
     (if (sh/$? "brew" "info" "--json=v2" "-q" ,formula > ,@"")
       (ok "formula %s" formula)
       (problem "formula not found in brew: %s" formula))))
