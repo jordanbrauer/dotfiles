@@ -12,6 +12,10 @@ config/.config/fish/fish_variables
 # Machine-local git state (coderabbit machineId etc.) — see task-19
 git/.gitconfig.local
 
+# Python bytecode (lint/tests should not emit these; belt and braces)
+__pycache__/
+*.pyc
+
 config/.config/nushell/history.txt
 config/.config/configstore/
 config/.config/gtk-2.0/

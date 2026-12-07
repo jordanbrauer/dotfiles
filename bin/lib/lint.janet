@@ -1,9 +1,8 @@
 # Syntax/lint gate for tracked files (`make lint`, CI).
 #
 # Classifies files by shebang/extension and runs the appropriate
-# checker. Missing tools are skipped with a warning so the gate stays
-# usable on machines that don't have everything installed (CI installs
-# shellcheck/taplo-equivalents explicitly).
+# checker. Missing tools are skipped with a fallback so the gate stays
+# usable on machines without everything installed (CI installs it all).
 #
 # Note: janet has no linter; we parse + compile without executing, which
 # catches syntax and macro-expansion errors (unknown globals surface at
@@ -41,6 +40,11 @@
   [exe]
   (not (empty? (sh/$<_ "sh" "-c" (string "command -v " exe)))))
 
+(defn- pending-port?
+  "Sketchybar shell scripts are pending their task-12 janet port; skip."
+  [path]
+  (string/find "/sketchybar/" path))
+
 (defn- classify
   "Group tracked files by the checker that applies."
   [files]
@@ -54,15 +58,10 @@
       (string/has-suffix? ".py" f) (array/push (groups :python) path)))
   groups)
 
-(defn- pending-port?
-  "Sketchybar shell scripts are pending their task-12 janet port; skip."
-  [path]
-  (string/find "/sketchybar/" path))
-
 (defn- step
-  "Run one checker; returns 0 on success."
-  [check-name args]
-  (printf "== %s (%d file(s))" check-name (- (length args) 1))
+  "Run one checker over `count` files; returns 0 on success."
+  [check-name count args]
+  (printf "== %s (%d file(s))" check-name count)
   (def codes (sh/run* args))
   (if (zero? (first codes))
     0
@@ -72,47 +71,45 @@
   [& flags]
   (def groups (classify (tracked-files)))
   (var failures 0)
-  (defn- pending-port?
-  "Sketchybar shell scripts are pending their task-12 janet port; skip."
-  [path]
-  (string/find "/sketchybar/" path))
+  (defn- tally [n] (set failures (+ failures n)))
 
-(defn- step-count [n] (set failures (+ failures n)))
+  (def janet-files (groups :janet))
+  (when (pos? (length janet-files))
+    (tally (step "janet parse+compile" (length janet-files)
+                 ["janet" (string repo-root "/bin/lib/compilecheck.janet")
+                  ;janet-files])))
 
-  (when (pos? (length (groups :janet)))
-    (step-count (step "janet parse+compile"
-                      ["janet" (string repo-root "/bin/lib/compilecheck.janet")
-                       ;(groups :janet)])))
+  (def toml-files (groups :toml))
+  (when (pos? (length toml-files))
+    (tally (step "toml parse" (length toml-files)
+                 ["python3" "-c"
+                  "import sys,tomllib\nfor f in sys.argv[1:]:\n tomllib.load(open(f,'rb'))"
+                  ;toml-files])))
 
-  (when (pos? (length (groups :toml)))
-    (step-count (step "toml parse"
-                      ["python3" "-c"
-                       "import sys,tomllib\nfor f in sys.argv[1:]:\n tomllib.load(open(f,'rb'))"
-                       ;(groups :toml)])))
+  (def py-files (groups :python))
+  (when (pos? (length py-files))
+    # compile() rather than py_compile: validates syntax without
+    # writing __pycache__/*.pyc files into the working tree.
+    (tally (step "python syntax" (length py-files)
+                 ["python3" "-c"
+                  "import sys\nfor f in sys.argv[1:]:\n compile(open(f).read(), f, 'exec')"
+                  ;py-files])))
 
-  (when (pos? (length (groups :python)))
-    (step-count (step "python compile"
-                      ["python3" "-m" "py_compile" ;(groups :python)])))
-
-  (when (pos? (length (groups :sh)))
+  (def sh-files (filter |(not (pending-port? $)) (groups :sh)))
+  (when (pos? (length sh-files))
     (if (have? "shellcheck")
-      (do
-        (def sh-files (filter |(not (pending-port? $)) (groups :sh)))
-        (when (pos? (length sh-files))
-          (step-count (step "shellcheck"
-                            ["shellcheck" "--severity=warning" ;sh-files]))))
+      (tally (step "shellcheck" (length sh-files)
+                   ["shellcheck" "--severity=warning" ;sh-files]))
       (do
         (eprintf "warning: shellcheck not installed, falling back to sh -n")
-        (each f (groups :sh)
-          (step-count (step (string "sh -n " f) ["sh" "-n" f]))))))
+        (each f sh-files
+          (tally (step (string "sh -n " f) 1 ["sh" "-n" f]))))))
 
-  (when (pos? (length (groups :fish)))
-    (each f (groups :fish)
-      (step-count (step (string "fish -n " f) ["fish" "--no-execute" f]))))
+  (each f (groups :fish)
+    (tally (step (string "fish -n " f) 1 ["fish" "--no-execute" f])))
 
-  (when (pos? (length (groups :zsh)))
-    (each f (groups :zsh)
-      (step-count (step (string "zsh -n " f) ["zsh" "-n" f]))))
+  (each f (groups :zsh)
+    (tally (step (string "zsh -n " f) 1 ["zsh" "-n" f])))
 
   (if (zero? failures)
     (print "lint: ok")
