@@ -17,48 +17,59 @@
   [path]
   (string/split "\n" (slurp path)))
 
-(defn- fish-secrets
-  "Parse `set -gx KEY \"value\"` lines from the fish secrets file."
-  [path]
-  (if (os/stat path)
-    (seq [line :in (lines path)
+(defn parse-fish-secrets
+  "Parse `set -gx KEY \"value\"` lines. Pure: takes file text."
+  [text]
+  (seq [line :in (string/split "\n" text)
           :let [m (peg/match ~(sequence "set -gx "
                                         (capture (some (if-not :s 1)))
                                         " \""
                                         (capture (to "\"")))
                               line)]
           :when m]
-      {:name (first m) :value (last m)})
-    []))
+      {:name (first m) :value (last m)}))
 
-(defn- env-secrets
-  "Parse KEY=value lines from the env secrets file."
-  [path]
-  (if (os/stat path)
-    (seq [line :in (lines path)
+(defn parse-env-secrets
+  "Parse KEY=value lines. Pure: takes file text."
+  [text]
+  (seq [line :in (string/split "\n" text)
           :let [m (peg/match ~(sequence (capture (some (range "AZ" "09" "__"))) "="
                                         (capture (to -1)))
                               line)]
           :when m]
-      {:name (first m) :value (last m)})
-    []))
+      {:name (first m) :value (last m)}))
 
-(defn- gitconfig-secrets
-  "String values >= min-length from the untracked gitconfig.local."
-  [path]
-  (if (os/stat path)
-    (seq [line :in (lines path)
+(defn parse-gitconfig-secrets
+  "String values >= min-length from gitconfig text. Pure: takes file text."
+  [text]
+  (seq [line :in (string/split "\n" text)
           :let [m (peg/match ~(sequence (capture (some (if-not "=" 1))) "=" (capture (to -1)))
                              line)]
-          :when m]
-      (let [[name value] m
-            name (string/trim name)
-            value (string/trim value)]
-        (if (and (not (string/has-prefix? "#" name))
-                 (>= (length value) min-length))
-          {:name (string "gitconfig:" name) :value value}
-          nil)))
-    []))
+          :when m
+          :let [name (string/trim (m 0))]
+          :let [value (string/trim (m 1))]
+          :when (and (not (string/has-prefix? "#" name))
+                     (>= (length value) min-length))]
+    {:name (string "gitconfig:" name) :value value}))
+
+(defn- read-or-empty
+  [path]
+  (if (os/stat path) (slurp path) ""))
+
+(defn fish-secrets
+  "Fish secrets from a file path (empty when absent)."
+  [path]
+  (parse-fish-secrets (read-or-empty path)))
+
+(defn env-secrets
+  "Env secrets from a file path (empty when absent)."
+  [path]
+  (parse-env-secrets (read-or-empty path)))
+
+(defn gitconfig-secrets
+  "Gitconfig-local secrets from a file path (empty when absent)."
+  [path]
+  (parse-gitconfig-secrets (read-or-empty path)))
 
 (defn- all-secrets
   []

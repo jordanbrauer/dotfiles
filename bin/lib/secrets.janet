@@ -19,8 +19,9 @@
 
 (def gitconfig-local (string sync/repo-root "/git/.gitconfig.local"))
 
-(defn- template-keys
-  "Extract KEY names from a template's `set -gx KEY \"\"` or `KEY=` lines."
+(defn keys-from-template
+  "Extract KEY names from a template's `set -gx KEY \"\"` or `KEY=` lines.
+  Pure: takes template text and :fish/:env format."
   [text format]
   # Both patterns anchor at line start; env keys must look like
   # KEY= (uppercase/underscore), which excludes comment lines.
@@ -58,7 +59,7 @@
   (if (and (not force) (os/stat target))
     (printf "  exists, skipping: %s" target)
     (do
-      (def keys (template-keys (slurp (string templates-dir "/" template)) format))
+      (def keys (keys-from-template (slurp (string templates-dir "/" template)) format))
       (printf "  prompting for %d keys -> %s" (length keys) target)
       (def buf @"# Written by 'dotfiles secrets' — untracked, do not commit.\n")
       (each key keys

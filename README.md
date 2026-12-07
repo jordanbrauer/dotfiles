@@ -116,6 +116,23 @@ Templates in `secrets/` declare the required keys. `make secrets` prompts for
 each value and writes the real files with `chmod 600` (existing files are
 skipped unless `--force`). Add new keys to the templates, not to tracked config.
 
+### Checks and CI
+
+| Target | What it does |
+|---|---|
+| `make lint` | shellcheck (sh/bash), `fish -n`, `zsh -n`, TOML parse, janet parse+compile (no execution) |
+| `make test` | janet regression tests (`bin/test/`) + python channel tests |
+| `make doctor` | repo consistency: packages vs README, secrets-template parity, stow link integrity, exec bits, janet version. `--formulae` also verifies brew formulae exist (network) |
+| `make check` | `lint` + `test` + `check-secrets` — the pre-push gate |
+
+CI (`.github/workflows/ci.yml`, `macos-latest`) runs lint, tests, a stow
+dry-run against a scratch `$HOME`, and a `gitleaks` scan of full history.
+A weekly job re-checks that every brew formula/cask in
+`bin/lib/install.janet` still exists.
+
+Janet dependencies are pinned by commit in `bin/project.janet` — bump them
+deliberately after testing.
+
 Never stage these files. Do not `git add -A`: review and stage explicit files
 or hunks, then inspect `git diff --cached` before publishing. Before any push,
 run `make check-secrets` — it sweeps every commit for the current secret values

@@ -2,8 +2,10 @@
   :name "dotfiles"
   :description "Janet tooling for jorb's dotfiles: install, sync, and secrets orchestration"
   :dependencies [
-    # Shell-out ergonomics for orchestrating stow/brew/etc.
-    "https://github.com/andrewchambers/janet-sh.git"
-    # General utilities (paths, cli, file helpers)
-    "https://github.com/janet-lang/spork.git"
+    # Pinned deliberately — bump after testing. Unpinned deps track
+    # upstream master and can break bootstrap silently.
+    {:url "https://github.com/andrewchambers/janet-sh.git"
+     :commit "221bcc869bf998186d3c56a388c8313060bfd730"}
+    {:url "https://github.com/janet-lang/spork.git"
+     :commit "23a9aa605862ef34dfb29a3743f7294b9b86d2f5"}
   ])

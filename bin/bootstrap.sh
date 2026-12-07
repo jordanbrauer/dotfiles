@@ -33,7 +33,7 @@ fi
 # --- Janet dependencies -----------------------------------------------------
 # `jpm install` in the project dir should pull deps from project.janet;
 # verify each import afterwards and install explicitly as a fallback.
-repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+repo_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 
 log "installing janet dependencies"
 (cd "$repo_root/bin" && jpm install)

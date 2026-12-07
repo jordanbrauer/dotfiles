@@ -1,0 +1,50 @@
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    # Weekly drift check: deps still install, formulae still exist.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: lint + test + sync
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history for the secret scan
+
+      - name: Install tooling
+        run: brew install shellcheck stow gitleaks
+
+      - name: Install janet + dependencies
+        run: sh bin/bootstrap.sh
+
+      - name: Lint tracked files
+        run: make lint
+
+      - name: Regression tests
+        run: make test
+
+      - name: Stow dry-run against a scratch HOME
+        run: HOME="$RUNNER_TEMP" make sync-check
+
+      - name: Secret scan (full history)
+        run: gitleaks detect --source . --redact --verbose --exit-code 1
+
+  drift:
+    name: weekly drift (formulae still exist)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install janet
+        run: brew install janet
+
+      - name: Check brew formulae/casks in bin/lib/install.janet
+        run: janet bin/dotfiles.janet doctor --formulae

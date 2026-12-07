@@ -7,6 +7,8 @@
 (import ./lib/install)
 (import ./lib/secrets)
 (import ./lib/checksecrets)
+(import ./lib/lint)
+(import ./lib/doctor)
 
 (def usage
   ``
@@ -18,6 +20,8 @@
     sync-check   Preview symlink changes without modifying files
     secrets      Prompt for and write untracked secret files
     check-secrets  Sweep git history for leaked local secrets (pre-push gate)
+    lint         Syntax/lint checks over tracked files
+    doctor       Check repo consistency (packages, templates, links, exec bits)
     help         Show this message
 
   Run via make targets (make install/sync/sync-check) or directly.
@@ -32,6 +36,8 @@
     (= cmd "sync-check") (sync/run ["--simulate" "--verbose"])
     (= cmd "secrets") (secrets/run ;(drop 2 args))
     (= cmd "check-secrets") (checksecrets/run ;(drop 2 args))
+    (= cmd "lint") (lint/run ;(drop 2 args))
+    (= cmd "doctor") (doctor/run ;(drop 2 args))
     (has-value? ["help" "--help" "-h"] cmd) (print usage)
     (do
       (eprintf "dotfiles: unknown command: %s\n" cmd)

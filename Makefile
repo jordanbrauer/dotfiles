@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help bootstrap install sync sync-check secrets check-secrets
+.PHONY: help bootstrap install sync sync-check secrets check-secrets lint test doctor check
 
 CLI := janet bin/dotfiles.janet
 
@@ -24,3 +24,15 @@ secrets: ## Prompt for and write untracked secret files (idempotent; SECRETS_FLA
 
 check-secrets: ## Sweep git history for leaked local secrets before pushing
 	@$(CLI) check-secrets
+
+lint: ## Syntax/lint checks over tracked files (shellcheck, fish -n, zsh -n, toml, janet)
+	@$(CLI) lint
+
+test: ## Run janet + python regression tests
+	@cd bin && jpm test
+	@PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests
+
+doctor: ## Check repo consistency (packages, templates, links, exec bits)
+	@$(CLI) doctor
+
+check: lint test check-secrets ## Full pre-push gate: lint + tests + secret scan
