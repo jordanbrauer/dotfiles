@@ -1,0 +1,13 @@
+#!/usr/bin/env janet
+# List all zk tags as pretty-printed JSON.
+# Janet port of zk_tag_ls.fish (task-13) — formats natively
+# instead of piping to jq.
+
+(import sh)
+(import spork/json)
+
+(defn main
+  [& args]
+  (def out (sh/$<_ "zk" "tag" "list" "-q" "-f" "json"))
+  (when (empty? out) (os/exit 0))
+  (print (json/encode (json/decode out) "  ")))

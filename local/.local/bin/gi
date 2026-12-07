@@ -1,0 +1,15 @@
+#!/usr/bin/env janet
+# Generate a .gitignore from technology selections via the toptal API.
+# Janet port of gi.fish (task-13).
+
+(import sh)
+
+(def options ["macos" "windows" "linux" "go" "node" "php" "elixir"])
+
+(defn main
+  [& args]
+  (def chosen (sh/$<_ "gum" "choose" "--no-limit" < ,(string/join options "\n")))
+  (def ignore (string/join (map string/trim (string/split "\n" chosen)) ","))
+  (def [c] (sh/run "curl" "-sL"
+                   (string "https://www.toptal.com/developers/gitignore/api/" ignore)))
+  (os/exit c))

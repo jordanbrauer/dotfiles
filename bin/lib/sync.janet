@@ -7,7 +7,7 @@
 (import sh)
 
 (def packages
-  ["config" "todo" "git" "nb" "misc" "zsh"])
+  ["config" "todo" "git" "nb" "misc" "zsh" "local"])
 
 # This file lives at <repo>/bin/lib/sync.janet; resolved at load time
 # because the current-file dynamic binding is unbound after loading.

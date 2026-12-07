@@ -77,8 +77,8 @@ running channel actions or reading private services.
 ## Syncing New Configurations
 
 Add portable files to the existing Stow packages (`config`, `git`, `todo`,
-`nb`, `misc`, or `zsh`). Only a new top-level package needs an entry in the
-`Makefile` `sync` target.
+`nb`, `misc`, `zsh`, or `local`). Only a new top-level package needs an entry
+in the package list in `bin/lib/sync.janet`.
 
 ```shell
 make sync-check

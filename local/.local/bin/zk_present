@@ -1,0 +1,16 @@
+#!/usr/bin/env janet
+# Interactively select and present a zk slide deck.
+# Janet port of zk_present.fish (task-13) — parses JSON natively
+# instead of shelling out to jq.
+
+(import sh)
+(import spork/json)
+
+(defn main
+  [& args]
+  (def deck-json (sh/$<_ "zk" "list" "decks" "-i" "-f" "json" "-q" "-P"))
+  (when (empty? deck-json) (os/exit 0)) # picker cancelled
+  (def deck (first (json/decode deck-json)))
+  (sh/run "kitty" "@" "set-tab-title" ,(get deck "title"))
+  (def [c] (sh/run "slides" ,(get deck "absPath")))
+  (os/exit c))

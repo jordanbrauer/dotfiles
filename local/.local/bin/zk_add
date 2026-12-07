@@ -1,0 +1,13 @@
+#!/usr/bin/env janet
+# Add a new zk note by type. Janet port of zk_add.fish (task-13).
+# Tab completions live in ~/.config/fish/completions/zk_add.fish.
+
+(import sh)
+
+(defn main
+  [& args]
+  (def nb (get args 1 "fleet"))
+  (def [c] (sh/run "zk" ,nb))
+  (unless (zero? c) (os/exit c))
+  (def [c2] (sh/run "gum" "log" "-s" "-l" "info" "created new note" "type" ,nb))
+  (os/exit c2))

@@ -1,0 +1,17 @@
+#!/usr/bin/env janet
+# Index, commit, and push zk notes. Janet port of zk_save.fish (task-13).
+
+(import sh)
+
+(defn main
+  [& args]
+  (def repo (string (os/getenv "HOME") "/.local/share/zk"))
+  (each cmd [["zk" "index"]
+             ["git" "-C" repo "add" "."]
+             ["git" "-C" repo "commit" "-m" "saving contents"]
+             ["git" "-C" repo "push"]]
+    (printf "==> %s" (string/join cmd " "))
+    (def [c] (sh/run* cmd))
+    (unless (zero? c)
+      (eprintf "zk_save: step failed with code %d" c)
+      (os/exit c))))

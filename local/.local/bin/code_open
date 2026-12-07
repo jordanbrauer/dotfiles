@@ -1,0 +1,32 @@
+#!/usr/bin/env janet
+# Open a project from ~/Code/github.com in a terminal tab.
+# Janet port of code_open.fish (task-13). Used by a kitty keybind.
+
+(import sh)
+
+(def base (string (os/getenv "HOME") "/Code/github.com"))
+
+(defn- list-repos
+  []
+  (seq [org :in (os/dir base)
+        :when (= (os/stat (string base "/" org) :mode) :directory)
+        repo :in (os/dir (string base "/" org))
+        :when (= (os/stat (string base "/" org "/" repo) :mode) :directory)]
+    (string org "/" repo)))
+
+(defn main
+  [& args]
+  (def [c]
+    (if (> (length args) 1)
+      # Explicit project name(s): pass through to `code open`.
+      (sh/run "code" "open" ;(drop 1 args))
+      # No args: interactive fzf picker; enter hands selection to `code op`.
+      (sh/run "fzf" "-m"
+              "--bind" "ctrl-c:clear-query"
+              "--bind" "enter:become(code op {+} --focus)"
+              "--height=100%" "--header-border" "rounded"
+              "--header" "select code repo(s)"
+              "--header-label=open" "--header-label-pos=3"
+              "--prompt" "" "--padding=0"
+              < ,(string/join (list-repos) "\n"))))
+  (os/exit (or c 0)))

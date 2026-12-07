@@ -1,0 +1,27 @@
+#!/usr/bin/env janet
+# Interactive PR creation with a conventional-commit title.
+# Janet port of ghpr.fish (task-13).
+
+(import sh)
+
+(def tags
+  ["feat" "fix" "docs" "style" "refactor" "perf" "test" "build" "ci"
+   "revert" "chore" "infra"])
+
+(defn main
+  [& args]
+  (def draft? (or (has-value? args "-d") (has-value? args "--draft")))
+  (def tag (string/trim (sh/$<_ "gum" "filter" < ,(string/join tags "\n"))))
+  (def subject (string/trim (sh/$<_ "gum" "input" "--prompt" "> "
+                                    "--placeholder" "(optional) the affected component"
+                                    "--header" "scope")))
+  (def summary (string/trim (sh/$<_ "gum" "input" "--prompt" "> "
+                                    "--placeholder" "a brief summary of the change"
+                                    "--header" "summary")))
+  (def title (if (empty? subject)
+               (string tag ": " summary)
+               (string tag "(" subject "): " summary)))
+  (def gh-args @["pr" "create" "-a" "@me" "-t" title])
+  (when draft? (array/push gh-args "-d"))
+  (def [c] (sh/run* ["gh" ;gh-args]))
+  (os/exit c))

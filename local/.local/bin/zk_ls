@@ -1,0 +1,12 @@
+#!/usr/bin/env janet
+# List zk notes interactively, optionally filtered by type.
+# Janet port of zk_ls.fish (task-13).
+# Tab completions live in ~/.config/fish/completions/zk_ls.fish.
+
+(import sh)
+
+(defn main
+  [& args]
+  (def filter (if (> (length args) 1) [(get args 1)] []))
+  (def [c] (sh/run "zk" "list" ;filter "-i" "-f" "full" "-q" "--sort" "created"))
+  (os/exit c))
