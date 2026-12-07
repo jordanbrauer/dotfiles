@@ -1,50 +1,36 @@
-#!/usr/bin/env bash
+#!/usr/bin/env janet
+# todo.sh custom action: show completed items for standup.
+# Janet port (task-14) of the bash version (dates in UTC, like `date -u`).
 
-today() {
-    list "Today" 0
-}
+(def done-file (string (os/getenv "HOME") "/.local/share/todo/done.txt"))
 
-yesterday() {
-    local days=1
-    local when="Yesterday"
+(defn- completed
+  [days-ago]
+  # UTC like the original `date -u`; os/date fields are 0-indexed.
+  (def d (os/date (- (os/time) (* days-ago 86400))))
+  (def prefix (string/format "%04d-%02d-%02d" (d :year) (inc (d :month)) (inc (d :month-day))))
+  (def matches (seq [line :in (string/split "\n" (slurp done-file))
+                     :when (string/find prefix line)]
+                 line))
+  (printf "\e[38;5;241m%s\e[0m\n"
+          (if (empty? matches) "N/A" (string/join matches "\n"))))
 
-    # TODO: handle long weekends/holidays? ¯\_(ツ)_/¯
-    if [ "$(date -u +'%a')" = "Mon" ]; then
-        days=3
-        when="Last Week"
-    fi
+(defn- list-section
+  [title days-ago]
+  (printf "\e[38;5;123m%s:\e[0m\n" title)
+  (completed days-ago))
 
-    list "$when" $days
-}
+(defn- yesterday
+  []
+  # On Monday, "yesterday" means last Friday (long weekends: ¯\_(ツ)_/¯)
+  (def monday? (= 1 ((os/date) :week-day)))
+  (list-section (if monday? "Last Week" "Yesterday") (if monday? 3 1)))
 
-list() {
-    printf "\033[38;5;123m%s:\033[0m\n\n" "$1"
-    completed $2
-}
-
-completed() {
-    # date -u +'%Y-%m-'$(printf '%02d' $(expr $(date -u +'%d') - $1))
-    # return
-    printf "\033[38;5;241m%s\033[0m\n\n" "$(grep $(date -u +'%Y-%m-'$(printf '%02d' $(expr $(date -u +'%d') - $1))) ~/.local/share/todo/done.txt || printf 'N/A')"
-}
-
-what=$2
-
-case $what in
-    "usage")
-        echo "todo: add help info"
-        ;;
-    "yesterday")
-        yesterday
-        ;;
-    "today")
-        today
-        ;;
-    "")
-        yesterday
-        today
-        ;;
-    *)
-        printf "Uh, oh – when was that?"
-        ;;
-esac
+(defn main
+  [& args]
+  (case (get args 1 "")
+    "usage" (print "todo: add help info")
+    "yesterday" (yesterday)
+    "today" (list-section "Today" 0)
+    "" (do (yesterday) (list-section "Today" 0))
+    (print "Uh, oh – when was that?")))

@@ -1,3 +1,12 @@
-#!/usr/bin/env bash
+#!/usr/bin/env janet
+# todo.sh custom action: end-of-day review.
+# Janet port (task-14).
 
-todo.sh scrum today && todo.sh ls
+(import sh)
+
+(defn main
+  [& args]
+  (def [c] (sh/run "todo.sh" "scrum" "today"))
+  (unless (zero? c) (os/exit c))
+  (def [c2] (sh/run "todo.sh" "ls"))
+  (os/exit c2))

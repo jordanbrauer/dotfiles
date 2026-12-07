@@ -4,7 +4,7 @@ description = "Browse and manage beads issues (tasks, bugs, features)"
 requirements = ["beads", "jq"]
 
 [source]
-command = "bash ~/.config/television/scripts/beads-list.sh"
+command = "~/.config/television/scripts/beads-list"
 display = "P{split:|:1} {split:|:2}  {split:|:3}"
 output = "{split:|:0}"
 

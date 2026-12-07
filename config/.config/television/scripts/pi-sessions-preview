@@ -1,0 +1,55 @@
+#!/usr/bin/env janet
+# Preview a pi agent session. Arg 1: relative path under sessions dir.
+# Janet port of pi-sessions-preview.py (task-14).
+
+(import spork/json)
+
+(def sessions-dir (string (os/getenv "HOME") "/.pi/agent/sessions"))
+
+(defn- first-text
+  [content]
+  (if (string? content)
+    content
+    (or (first (seq [c :in content :when (= (get c "type") "text")] (get c "text" "")))
+        "")))
+
+(defn main
+  [& args]
+  (def rel (get args 1))
+  (unless rel
+    (eprintf "usage: pi-sessions-preview <relative-path>")
+    (os/exit 1))
+  (def f (file/open (string sessions-dir "/" rel) :r))
+  (unless f
+    (eprintf "no such session: %s" rel)
+    (os/exit 1))
+
+  (var msgs @[])
+  (while (< (length msgs) 6)
+    (def line (file/read f :line))
+    (unless line (break))
+    (def [ok obj] (protect (json/decode line)))
+    (when (and ok obj)
+      (case (get obj "type")
+        "session"
+        (do
+          (printf "  Session:  %s" (get obj "id" ""))
+          (printf "  Started:  %s" (get obj "timestamp" ""))
+          (printf "  CWD:      %s" (get obj "cwd" "")))
+
+        "model_change"
+        (printf "  Model:    %s/%s" (get obj "provider" "") (get obj "modelId" ""))
+
+        "message"
+        (let [msg (get obj "message" {})]
+          (array/push msgs [(get msg "role" "")
+                            (first-text (get msg "content" ""))])))))
+  (file/close f)
+
+  (print)
+  (each [role text] msgs
+    (printf "  %s %s:" (if (= role "user") "▶" "◀")
+            (if (= role "user") "USER" "ASSISTANT"))
+    (each line (string/split "\n" (slice text 0 (min 600 (length text))))
+      (printf "    %s" line))
+    (print)))

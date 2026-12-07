@@ -1,9 +1,10 @@
 ---
 id: TASK-14
 title: Inventory and port remaining misc scripts
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-07T03:47:00Z'
+updated_date: '2026-12-07T04:14:00Z'
 labels: []
 milestone: m-3
 dependencies: []

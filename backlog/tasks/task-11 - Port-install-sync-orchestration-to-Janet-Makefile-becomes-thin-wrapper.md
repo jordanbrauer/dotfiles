@@ -1,10 +1,10 @@
 ---
 id: TASK-11
 title: Port install/sync orchestration to Janet; Makefile becomes thin wrapper
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-07T03:47:00Z'
-updated_date: '2026-12-07T03:55:00Z'
+updated_date: '2026-12-07T04:09:00Z'
 labels: []
 milestone: m-3
 dependencies:
@@ -23,3 +23,9 @@ Move Makefile logic into Janet using janet-sh: package list, stow invocation (--
 - [ ] #1 make sync / sync-check / install behave identically via Janet
 - [ ] #2 No stow/brew logic remains in the Makefile beyond calling janet
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Makefile is now a thin wrapper (bootstrap/install/sync/sync-check -> janet CLI / bootstrap.sh). Key janet-sh lesson: its macro DSL QUOTES bare symbols — variables must be interpolated with ,expr (unquote), per collect-proc-specs in sh.janet. sync-check verified from repo root and foreign cwd; bootstrap.sh verified idempotent on this machine.
+<!-- SECTION:NOTES:END -->

@@ -1,0 +1,18 @@
+#!/usr/bin/env janet
+# List beads issues, pipe-delimited for television.
+# Janet port of beads-list.sh (task-14) — drops the jq dependency.
+
+(import sh)
+(import spork/json)
+
+# NB: janet-sh has no stderr redirect (^ is string concat in its DSL),
+# and television previews should not show beads' stderr — hence sh -c.
+(def out (sh/$<_ "sh" "-c" "beads list --format json 2>/dev/null"))
+
+(when (empty? out) (os/exit 0))
+
+(each issue (json/decode out)
+  (print (string (get issue "id") "|"
+                 (or (get issue "priority") "–") "|"
+                 (get issue "status") "|"
+                 (get issue "title"))))

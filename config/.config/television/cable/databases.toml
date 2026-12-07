@@ -19,10 +19,10 @@ ctrl-y = "actions:copy-dsn"
 
 [actions.connect]
 description = "Open pgcli in a new kitty tab"
-command = "~/.config/television/scripts/pg-connect.sh '{}'"
+command = "~/.config/television/scripts/pg-connect '{}'"
 mode = "execute"
 
 [actions.copy-dsn]
 description = "Copy full DSN to clipboard"
-command = "~/.config/television/scripts/pg-dsn.sh '{}'"
+command = "~/.config/television/scripts/pg-dsn '{}'"
 mode = "execute"

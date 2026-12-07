@@ -1,0 +1,72 @@
+#!/usr/bin/env janet
+# List pi agent sessions, pipe-delimited: timestamp|project|first_msg|rel_path
+# Janet port of pi-sessions-list.py (task-14).
+
+(import spork/json)
+
+(def sessions-dir (string (os/getenv "HOME") "/.pi/agent/sessions"))
+(def home (os/getenv "HOME"))
+
+(defn- tilde-abbrev
+  [path]
+  (->> path
+       (string/replace-all (string home "/") "~/")
+       (string/replace-all home "~")))
+
+(defn- first-text
+  "Extract the first text chunk from message content (string or blocks)."
+  [content]
+  (if (string? content)
+    content
+    (or (first (seq [c :in content :when (= (get c "type") "text")] (get c "text" "")))
+        "")))
+
+(defn- session-info
+  "Return [cwd first-msg] scanned from a session jsonl file."
+  [path]
+  (var cwd "")
+  (var first-msg "")
+  (def f (file/open path :r))
+  (when f
+    (while (empty? first-msg)
+      (def line (file/read f :line))
+      (unless line (break))
+      (def [ok obj] (protect (json/decode line)))
+      (when (and ok obj)
+        (case (get obj "type")
+          "session"
+          (set cwd (tilde-abbrev (get obj "cwd" "")))
+
+          "message"
+          (let [msg (get obj "message" {})]
+            (when (and (= (get msg "role") "user") (empty? first-msg))
+              (set first-msg
+                   (-> (first-text (get msg "content" ""))
+                       ((fn [t] (slice t 0 (min 80 (length t)))))
+                       (string/replace "\n" " ")
+                       (string/replace "\t" " ")
+                       (string/replace "|" "/"))))))))
+    (file/close f))
+  [cwd first-msg])
+
+(defn main
+  [& args]
+  (def entries
+    (seq [proj-dir :in (os/dir sessions-dir)
+          :when (= (os/stat (string sessions-dir "/" proj-dir) :mode) :directory)
+          file :in (os/dir (string sessions-dir "/" proj-dir))
+          :when (string/has-suffix? ".jsonl" file)]
+      (def rel (string proj-dir "/" file))
+      (def ts-part (first (string/split "_" file)))
+      (def ts-display (string (slice ts-part 0 10) " "
+                              (slice ts-part 11 13) ":"
+                              (slice ts-part 14 16)))
+      (def [cwd first-msg] (session-info (string sessions-dir "/" rel)))
+      (def project (let [p (->> cwd
+                                (string/replace-all "~/Code/github.com/" "")
+                                (string/replace-all "~/" ""))]
+                     (if (empty? p) "~" p)))
+      [ts-part ts-display project first-msg rel]))
+
+  (each [_ ts project msg rel] (reverse (sort-by first entries))
+    (print (string ts "|" project "|" msg "|" rel))))

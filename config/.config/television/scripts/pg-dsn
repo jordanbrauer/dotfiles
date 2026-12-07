@@ -1,0 +1,16 @@
+#!/usr/bin/env janet
+# Copy full DSN for a pg_service.conf entry to the clipboard.
+# Janet port of pg-dsn.sh (task-14) — drops the yq dependency.
+
+(import sh)
+(import ./pg-service :prefix "")
+
+(defn main
+  [& args]
+  (def svc (get args 1))
+  (unless svc
+    (eprintf "usage: pg-dsn <service>")
+    (os/exit 1))
+  (def {:host host :port port :dbname db :user user} (service-fields svc))
+  (def [c] (sh/run "pbcopy" < ,(string "postgres://" user "@" host ":" port "/" db)))
+  (os/exit c))

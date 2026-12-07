@@ -1,0 +1,47 @@
+#!/usr/bin/env janet
+# Open/resume a pi session in a kitty tab. Arg 1: relative session path.
+# Janet port of pi-sessions-open.sh (task-14) — drops the embedded
+# python JSON parsing.
+
+(import sh)
+(import spork/json)
+
+(def sessions-dir (string (os/getenv "HOME") "/.pi/agent/sessions"))
+
+(defn main
+  [& args]
+  (def rel (get args 1))
+  (unless rel
+    (eprintf "usage: pi-sessions-open <relative-path>")
+    (os/exit 1))
+
+  (def basename (last (string/split "/" rel)))
+  (def stem (string/replace ".jsonl" "" basename))
+  (def session-id (get (string/split "_" stem) 1))
+
+  # Working directory recorded in the session's first line.
+  (def f (file/open (string sessions-dir "/" rel) :r))
+  (def cwd (if f
+             (do
+               (def first-line (file/read f :line))
+               (file/close f)
+               (get (json/decode first-line) "cwd" (os/getenv "HOME")))
+             (os/getenv "HOME")))
+
+  # Focus the tab if this session is already open somewhere.
+  (def [_ existing]
+    (protect
+      (let [ls-out (sh/$<_ "sh" "-c" "kitty @ ls 2>/dev/null")
+            windows (json/decode ls-out)]
+        (var found nil)
+        (each win windows
+          (each tab (get win "tabs" [])
+            (each w (get tab "windows" [])
+              (when (string/find session-id (get w "title" ""))
+                (set found (get tab "id"))))))
+        found)))
+
+  (if existing
+    (sh/run "kitty" "@" "focus-tab" "--match" ,(string "id:" existing))
+    (sh/run "kitty" "@" "launch" "--type=tab" ,(string "--cwd=" cwd)
+            "pi" "--resume" ,session-id)))

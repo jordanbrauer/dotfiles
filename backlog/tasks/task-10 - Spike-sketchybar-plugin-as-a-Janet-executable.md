@@ -1,9 +1,10 @@
 ---
 id: TASK-10
 title: 'Spike: sketchybar plugin as a Janet executable'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-07T03:47:00Z'
+updated_date: '2026-12-07T04:11:00Z'
 labels: []
 milestone: m-3
 dependencies: []
@@ -20,3 +21,9 @@ Confirm sketchybar accepts a plugin with #!/usr/bin/env janet shebang (plugins a
 <!-- AC:BEGIN -->
 - [ ] #1 One janet plugin runs in sketchybar indistinguishably from the .sh version
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+SPIKE PASSED: #!/usr/bin/env janet plugin executes fine, byte-identical sketchybar invocation vs shell version, ~27ms. Caveat: sketchybar not currently running on this machine, so live-bar check deferred to task-12. Janet PEG gotcha found via docs: peg/match is anchored at pos 0 — use (any (if-not P 1)) skip-scan idiom or peg/find for search semantics.
+<!-- SECTION:NOTES:END -->

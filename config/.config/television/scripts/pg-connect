@@ -1,0 +1,18 @@
+#!/usr/bin/env janet
+# Connect to a pg_service.conf entry in a new kitty tab.
+# Janet port of pg-connect.sh (task-14) — drops the yq dependency.
+
+(import sh)
+(import ./pg-service :prefix "")
+
+(defn main
+  [& args]
+  (def svc (get args 1))
+  (unless svc
+    (eprintf "usage: pg-connect <service>")
+    (os/exit 1))
+  (def {:host host :port port :dbname db :user user} (service-fields svc))
+  (def dsn (string "postgres://" user ":••••@" host ":" port "/" db))
+  (def [c] (sh/run "kitty" "@" "launch" "--type" "tab" "--tab-title" ,dsn
+                   "--keep-focus" "pgcli" ,(string "service=" svc) "--less-chatty"))
+  (os/exit c))

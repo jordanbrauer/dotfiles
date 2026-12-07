@@ -1,60 +1,40 @@
-#!/usr/bin/env bash
+#!/usr/bin/env janet
+# todo.sh custom action: open the URL in todo item #N in a browser.
+# Janet port (task-14). The bash original carried a cross-platform
+# browser-detection zoo; this machine is macOS, so it just uses `open`.
 
-action=$1
-shift
+(import sh)
 
-function usage(){
-  echo "  Navigate to URL:"
-  echo "    nav ITEM#"
-  echo "      Searches for a URL in the todo line and launches a browser."
-  echo ""
-  exit
-}
+(defn- usage
+  []
+  (print "  Navigate to URL:")
+  (print "    nav ITEM#")
+  (print "      Searches for a URL in the todo line and launches a browser.")
+  (os/exit 0))
 
-[ "$action" = "usage" ] && usage
+(defn main
+  [& args]
+  (def action (get args 1))
+  (when (or (nil? action) (= action "usage")) (usage))
 
-if ! [[ "$1" =~ ^[0-9]+$ ]]; then
-    echo "Error! Usage:"
-    usage
-fi
+  (unless (peg/match ~(sequence (some :d) -1) action)
+    (print "Error! Usage:")
+    (usage))
 
-URL=$(sed "$1!d" "$TODO_FILE"|grep -E -o "([a-z]*)://[^ ]+")
-if [ "$URL" = "" ]; then
-    LINE=$(sed "$1!d" "$TODO_FILE")
-    if [ "$LINE" = "" ]; then
-        echo "Error, no item #$1 found!"
-    else
-        echo "Error, no URL seen in item #$1!"
-        echo "$LINE"
-    fi
-    exit 1
-fi
+  (def todo-file (os/getenv "TODO_FILE"))
+  (def line (get (string/split "\n" (slurp todo-file)) (dec (scan-number action))))
+  (unless line
+    (printf "Error, no item #%s found!" action)
+    (os/exit 1))
 
-# Trying to be smart...
-# on Debian alike:
-if $(which x-www-browser >/dev/null 2>&1); then
-    exec x-www-browser "$URL"
-# with freedesktop.org utils:
-elif $(which xdg-open >/dev/null 2>&1); then
-    exec xdg-open "$URL"
-# if you have git:
-elif [ -x /usr/lib/git-core/git-web--browse ]; then
-    cd /usr/lib/git-core && ./git-web--browse "$URL"
-# last resort, a la mano...
-elif $(which firefox >/dev/null 2>&1); then
-    eec firefox "$URL"
-elif $(which konqueror >/dev/null 2>&1); then
-    exec konqueror "$URL"
-elif $(which nautilus >/dev/null 2>&1); then
-    exec nautilus "$URL"
-# Windowsien?
-elif [ -x "/cygdrive/c/Program Files/Mozilla Firefox/firefox.exe" ]; then
-    exec "/cygdrive/c/Program Files/Mozilla Firefox/firefox.exe" "$URL"
-# OS X?
-elif [ -x "/usr/bin/open" ]; then
-    exec "/usr/bin/open" "$URL"
-else
-    echo "Sorry I'm giving up, cannot find your browser :-("
-    echo "Under cygwin, consider creating a shortcut in the path, like"
-    echo "ln -s \"/cygdrive/c/Program Files/Mozilla Firefox/firefox.exe\" /usr/local/bin/firefox"
-fi
+  # Skip-scan for scheme://non-space (peg/match anchors at position 0).
+  (def url (first (peg/match ~(sequence
+                                (any (if-not (sequence (some (range "az")) "://" (some (if-not :s 1))) 1))
+                                (capture (sequence (some (range "az")) "://" (some (if-not :s 1)))))
+                              line)))
+  (if (nil? url)
+    (do
+      (printf "Error, no URL seen in item #%s!" action)
+      (print line)
+      (os/exit 1))
+    (sh/run "open" ,url)))
