@@ -8,7 +8,7 @@ help: ## Show this help message
 	@grep -E '^[-a-zA-Z0-9_\.\/]+:.*?## .*$$' $(firstword $(MAKEFILE_LIST)) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[32m%-15s\033[0m %s\n", $$1, $$2}'
 
 sync: ## Sync all symlinks for the configurations
-	@stow $(STOW_FLAGS) --target="$$HOME" config todo git nb misc
+	@stow $(STOW_FLAGS) --target="$$HOME" config todo git nb misc zsh
 	@stow $(STOW_FLAGS) --dir=./config/.config/ --target="$$HOME/Library/Application Support/nushell" nushell
 
 sync-check: ## Preview symlink changes without modifying files
