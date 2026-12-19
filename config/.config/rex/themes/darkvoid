@@ -1,0 +1,25 @@
+# Dark Void — Ghostty theme for Rex
+# Source of truth: helix themes/darkvoid.toml + kitty themes/darkvoid.conf
+background = #1c1c1c
+foreground = #c0c0c0
+cursor-color = #bdfe58
+cursor-text = #1c1c1c
+selection-background = #303030
+selection-foreground = #e6e6e6
+
+palette = 0=#1c1c1c
+palette = 1=#e62020
+palette = 2=#baffc9
+palette = 3=#ffffba
+palette = 4=#7fa1c3
+palette = 5=#dea6a0
+palette = 6=#66b2b2
+palette = 7=#c0c0c0
+palette = 8=#404040
+palette = 9=#ffb3ba
+palette = 10=#baffc9
+palette = 11=#ffffba
+palette = 12=#7fa1c3
+palette = 13=#dea6a0
+palette = 14=#66b2b2
+palette = 15=#e6e6e6

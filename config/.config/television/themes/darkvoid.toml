@@ -1,0 +1,32 @@
+# Dark Void theme for television
+# Dark base, mint accents
+# Source of truth: helix themes/darkvoid.toml + kitty themes/darkvoid.conf
+
+background = '#1c1c1c'
+border_fg = '#585858'
+text_fg = '#c0c0c0'
+dimmed_text_fg = '#585858'
+
+# input
+input_text_fg = '#bdfe58'
+result_count_fg = '#a1a1a1'
+
+# results
+result_name_fg = '#c0c0c0'
+result_line_number_fg = '#404040'
+result_value_fg = '#d1d1d1'
+selection_fg = '#1c1c1c'
+selection_bg = '#1bfd9c'
+match_fg = '#bdfe58'
+
+# preview
+preview_title_fg = '#1bfd9c'
+
+# modes
+channel_mode_fg = '#1c1c1c'
+channel_mode_bg = '#c0c0c0'
+remote_control_mode_fg = '#1c1c1c'
+remote_control_mode_bg = '#1bfd9c'
+action_picker_mode_fg = '#1c1c1c'
+action_picker_mode_bg = '#66b2b2'
+send_to_channel_mode_fg = '#1bfd9c'

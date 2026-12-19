@@ -10,22 +10,22 @@ getcolor() {
     OPACITY=100
   fi
 
-  # Monium palette
-  # Source of truth: helix themes/monium.toml + kitty themes/monium.conf
+  # Dark Void palette
+  # Source of truth: helix themes/darkvoid.toml + kitty themes/darkvoid.conf
   COLORS=(
-    blue "#3388ea"
+    blue "#7fa1c3"
     teal "#66b2b2"
-    cyan "#6666aa"
-    grey "#787876"
-    green "#065905"
-    yellow "#dcdc60"
-    orange "#dcdc60"
-    red "#a93636"
-    purple "#6666aa"
-    maroon "#a93636"
-    black "#333331"
-    trueblack "#000000"
-    white "#fffffd"
+    cyan "#1bfd9c"
+    grey "#585858"
+    green "#baffc9"
+    yellow "#ffffba"
+    orange "#ffffba"
+    red "#ffb3ba"
+    purple "#dea6a0"
+    maroon "#ffb3ba"
+    black "#1c1c1c"
+    trueblack "#1c1c1c"
+    white "#c0c0c0"
   )
 
   # Loop through the array to find the color hex by name
@@ -68,8 +68,8 @@ export POPUP_BORDER_COLOR=$(getcolor black 0)
 export SHADOW_COLOR=$(getcolor black)
 export TRANSPARENT=$(getcolor black 0)
 
-export WHITE=0xfffffffd
+export WHITE=0xffc0c0c0
 
-export BAR_COLOR=0xddbababd
-export ITEM_BG_COLOR=0x00bababd
-export ACCENT_COLOR=0xff333331
+export BAR_COLOR=0xdd1c1c1c
+export ITEM_BG_COLOR=0x001c1c1c
+export ACCENT_COLOR=0xff1bfd9c

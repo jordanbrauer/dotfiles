@@ -1,6 +1,7 @@
-# Monium — minimal monochrome prompt
-# Two-line: info on top, cursor on bottom. Left only.
+# Minimal two-line prompt: info on top, cursor on bottom. Left only.
+# Themes: palette names `darkvoid` (active) and `monium`.
 "$schema" = 'https://starship.rs/config-schema.json'
+palette = "darkvoid"
 
 format = """
 $directory\
@@ -17,27 +18,27 @@ add_newline = true
 # ── Cursor ──────────────────────────────────────────────────
 # Insert = bold dark, Normal = bold gray, Error = bold red
 [character]
-success_symbol = "[λ](bold #333331)"
-error_symbol = "[λ](bold #a93636)"
-vimcmd_symbol = "[λ](bold #787876)"
+success_symbol = "[λ](bold fg)"
+error_symbol = "[λ](bold red)"
+vimcmd_symbol = "[λ](bold dim)"
 
 # ── Directory ───────────────────────────────────────────────
 # Just the current directory name (basename)
 [directory]
 format = "[$path]($style)"
-style = "bold #333331"
+style = "bold fg"
 truncate_to_repo = false
 truncation_length = 1
 
 # ── Git ─────────────────────────────────────────────────────
 [git_branch]
-format = " [on](fg:#787876) [$branch $symbol]($style)"
+format = " [on](fg:dim) [$branch $symbol]($style)"
 symbol = ""
-style = "#5f5f5d"
+style = "muted"
 
 [git_status]
 format = " [$all_status$ahead_behind]($style)"
-style = "#787876"
+style = "dim"
 staged = " "
 untracked = " "
 modified = " "
@@ -54,20 +55,38 @@ diverged = "↑${ahead_count}↓${behind_count}"
 # command = "printf '\\uf4d2'"
 # when = "test -n \"$(git status --porcelain 2>/dev/null)\""
 # format = " [$output]($style) "
-# style = "#787876"
+# style = "dim"
 # detect_folders = [".git"]
 
 # ── Duration ────────────────────────────────────────────────
 # Only appears for commands taking ≥2s
 [cmd_duration]
-format = " [·](fg:#787876) [$duration]($style)"
-style = "#787876"
+format = " [·](fg:dim) [$duration]($style)"
+style = "dim"
 min_time = 2000
 
 # ── Exit Code ───────────────────────────────────────────────
 # Shows numeric exit code on failure (λ also turns red)
 [status]
-format = " [·](fg:#787876) [$status]($style)"
-style = "bold #a93636"
+format = " [·](fg:dim) [$status]($style)"
+style = "bold red"
 symbol = ""
 disabled = false
+
+[palettes.darkvoid]
+fg = "#c0c0c0"
+bg = "#1c1c1c"
+dim = "#585858"
+muted = "#404040"
+accent = "#1bfd9c"
+cursor = "#bdfe58"
+red = "#ffb3ba"
+
+[palettes.monium]
+fg = "#333331"
+bg = "#bababd"
+dim = "#787876"
+muted = "#5f5f5d"
+accent = "#3388ea"
+cursor = "#3388ea"
+red = "#a93636"

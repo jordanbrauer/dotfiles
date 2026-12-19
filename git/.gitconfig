@@ -27,27 +27,28 @@
     navigate = true
     side-by-side = true
     line-numbers = true
-    light = true
+    light = false
     syntax-theme = none
     # file headers
-    file-style = "#333331 bold"
-    file-decoration-style = "#5f5f5d ul"
-    hunk-header-style = "#787876"
-    hunk-header-decoration-style = "#5f5f5d box"
+    file-style = "#c0c0c0 bold"
+    file-decoration-style = "#585858 ul"
+    hunk-header-style = "#a1a1a1"
+    hunk-header-decoration-style = "#585858 box"
     # line numbers
-    line-numbers-minus-style = "#a93636"
-    line-numbers-plus-style = "#065905"
-    line-numbers-zero-style = "#787876"
-    line-numbers-left-style = "#5f5f5d"
-    line-numbers-right-style = "#5f5f5d"
-    # diff content
-    minus-style = "#333331 #e8cccc"
-    minus-emph-style = "#333331 #d4a3a3"
-    plus-style = "#333331 #cce8cc"
-    plus-emph-style = "#333331 #a3d4a3"
+    line-numbers-minus-style = "#ffb3ba"
+    line-numbers-plus-style = "#baffc9"
+    line-numbers-zero-style = "#585858"
+    line-numbers-left-style = "#404040"
+    line-numbers-right-style = "#404040"
+    # diff
+    minus-style = "#1c1c1c #4a2020"
+    minus-emph-style = "#1c1c1c #6b2a2a"
+    plus-style = "#1c1c1c #1f3a1f"
+    plus-emph-style = "#1c1c1c #2d5a2d"
     # blame
-    blame-palette = "#bababd #b0b0ae #a6a6a4"
-
+    blame-palette = "#1c1c1c #303030 #282828"
+    # moved code
+    colorMoved = default
 [merge]
     conflictStyle = zdiff3
 

@@ -12,28 +12,17 @@ set -gx FZF_DEFAULT_COMMAND 'fd --type f --hidden --follow --exclude .git'
 set -gx JQ_COLORS "0;36:0;36:0;36:0;34:0;37:0;37:0;37:2;37"
 set -gx BEADS_DIR $HOME/.beads
 
-# LS_COLORS via vivid (monium theme)
-set -gx LS_COLORS (vivid generate monium)
+# LS_COLORS via vivid (darkvoid theme)
+set -gx LS_COLORS (vivid generate darkvoid)
 
-# FZF theme (monium palette)
-set -gx FZF_DEFAULT_OPTS '--color=fg:#333331,fg+:#fffffd,bg:#bababd,bg+:#3388ea
-  --color=hl:#fffffd,hl+:#5fd7ff,info:#333331,marker:#787876
-  --color=prompt:#000000,spinner:#000000,pointer:#fffffd,header:#333331
-  --color=gutter:#bababd,border:#000000,label:#3c3c3c,query:#333331
+# FZF theme (darkvoid palette)
+set -gx FZF_DEFAULT_OPTS '--color=fg:#c0c0c0,fg+:#e6e6e6,bg:#1c1c1c,bg+:#303030
+  --color=hl:#1bfd9c,hl+:#bdfe58,info:#a1a1a1,marker:#bdfe58
+  --color=prompt:#bdfe58,spinner:#66b2b2,pointer:#1bfd9c,header:#f1f1f1
+  --color=gutter:#1c1c1c,border:#585858,label:#7fa1c3,query:#c0c0c0
   --border="rounded" --border-label="" --preview-window="border-rounded" --padding="1"
   --prompt="λ " --marker="+" --pointer=">" --separator="─"
   --scrollbar="|" --layout="reverse" --info="right"'
 
-# NAP snippet manager
-set -gx NAP_THEME bw
-set -gx NAP_PRIMARY_COLOR "#3388ea"
-set -gx NAP_PRIMARY_COLOR_SUBDUED "#333331"
-set -gx NAP_RED "#a93636"
-set -gx NAP_BRIGHT_RED "#cc0000"
-set -gx NAP_GREEN "#065905"
-set -gx NAP_BRIGHT_GREEN "#065905"
-set -gx NAP_FOREGROUND "#333331"
-set -gx NAP_BACKGROUND "#bababd"
-set -gx NAP_BLACK "#000000"
-set -gx NAP_GRAY "#787876"
-set -gx NAP_WHITE "#fffffd"
+# lazygit on macOS reads ~/Library/Application Support/lazygit; point it at the XDG config
+set -gx LG_CONFIG_FILE ~/.config/lazygit/config.yml

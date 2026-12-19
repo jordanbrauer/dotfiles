@@ -1,0 +1,6 @@
+git:
+  diffRenderers:
+    # colorArg makes lazygit pass --color=always; delta needs git's own
+    # colorized diff to detect +/- lines. Colors live in git/.gitconfig.
+    - colorArg: always
+      command: delta --dark --paging=never

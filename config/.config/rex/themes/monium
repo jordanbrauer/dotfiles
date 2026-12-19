@@ -1,0 +1,25 @@
+# Monium — Ghostty theme for Rex
+# Source of truth: helix themes/monium.toml + kitty themes/monium.conf
+background = #bababd
+foreground = #333331
+cursor-color = #3388ea
+cursor-text = #000000
+selection-background = #3388ea
+selection-foreground = #fffffd
+
+palette = 0=#333331
+palette = 1=#a93636
+palette = 2=#065905
+palette = 3=#dcdc60
+palette = 4=#6666aa
+palette = 5=#dea6a0
+palette = 6=#66b2b2
+palette = 7=#fffffd
+palette = 8=#000000
+palette = 9=#cc0000
+palette = 10=#065905
+palette = 11=#ffff70
+palette = 12=#6666aa
+palette = 13=#dea6a0
+palette = 14=#66b2b2
+palette = 15=#fafaf6
