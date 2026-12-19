@@ -5,16 +5,16 @@ colors:
   title: blue
 default_hour: 9
 default_minute: 0
+display_format: pretty
 editor: hx
 encrypt: false
 highlight: true
 indent_character: '|'
 journals:
   default:
-    journal: '~/Library/Mobile Documents/com~apple~CloudDocs/Journal/jrnl/journal.txt'
+    journal: ~/Library/Mobile Documents/com~apple~CloudDocs/Journal/jrnl/journal.txt
 linewrap: 79
 tagsymbols: '#@'
 template: false
 timeformat: '%F %R'
-version: v4.2
-display_format: pretty
+version: '4.6'

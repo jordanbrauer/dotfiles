@@ -97,5 +97,3 @@ if test "$PATH[1]" != "$PNPM_HOME/bin"
 end
 # pnpm end
 
-# Pi subagents (@everyx/pi-subagent): allow delegation two levels deep (default cap 1)
-set -gx PI_SUBAGENT_MAX_DEPTH 2
