@@ -33,19 +33,38 @@ local function run_in_shell(args)
   return { SHELL, "-c", args.command }
 end
 
--- cmd+enter: new tab in the same directory
+-- cmd+t: new tab at ~ (kitty's default new-tab cwd; panes inherit cwd)
 rex.action{
-  name = "new_tab_here",
-  title = "New Tab Here",
+  name = "new_tab_home",
+  title = "New Tab at Home",
   run = function(ctx)
     local w, err = rex.session.new_window{
-      layout = block_layout(nil, nil, focused_pwd()),
+      layout = block_layout(nil, nil, os.getenv("HOME")),
+      focus = true,
     }
     if err ~= nil then error(err, 0) end
     return w
   end,
 }
-rex.bind("cmd+enter", "new_tab_here")
+rex.bind("cmd+t", "new_tab_home")
+
+-- cmd+enter: new pane beside the focused one, same directory
+rex.action{
+  name = "new_pane_here",
+  title = "New Pane Here",
+  run = function(ctx)
+    local s, err = rex.session.new_split{
+      direction = "vertical",
+      side = "after",
+      focus = true,
+      anchor_id = ctx.block_id,
+      layout = block_layout(nil, nil, focused_pwd()),
+    }
+    if err ~= nil then error(err, 0) end
+    return s
+  end,
+}
+rex.bind("cmd+enter", "new_pane_here")
 
 -- kitty `launch --type os-window`: new Rex window (tab) with a label + command
 rex.action{
